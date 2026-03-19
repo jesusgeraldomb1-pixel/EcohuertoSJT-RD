@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoHuerto – Colegio San Judas Tadeo</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--soil:#5C3D1E;--moss:#3D5A3E;--moss-light:#5A7C5B;--leaf:#6DAA6E;--sprout:#9DC88D;--dew:#C8E6C9;--sky:#E8F5E9;--sun:#F9A825;--sun-pale:#FFF8E1;--water:#1565C0;--water-light:#42A5F5;--earth:#8D6E63;--cream:#FAF7F2;--ink:#1A2B1A;--warm-gray:#6B7B6B;--card-bg:rgba(255,255,255,0.92);--shadow:0 4px 24px rgba(61,90,62,0.12);--shadow-hover:0 12px 40px rgba(61,90,62,0.22);--radius:18px;--radius-sm:10px;--dr:#002D62;--dr2:#CE1126}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;overflow-x:hidden}
+
+/* WELCOME SCREEN */
+#welcomeScreen{position:fixed;inset:0;z-index:9999;background:linear-gradient(135deg,var(--dr) 0%,#003a7a 40%,var(--moss) 100%);display:flex;align-items:center;justify-content:center;padding:20px}
+.welcome-box{background:rgba(255,255,255,0.97);border-radius:24px;padding:40px 36px;max-width:480px;width:100%;box-shadow:0 24px 80px rgba(0,0,0,0.35);text-align:center}
+.welcome-flag{font-size:2.5rem;margin-bottom:4px}
+.welcome-logo{font-size:3rem;margin-bottom:8px;animation:bounce 2s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.welcome-title{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:900;color:var(--dr);line-height:1.3;margin-bottom:4px}
+.welcome-sub{font-size:.82rem;color:var(--warm-gray);margin-bottom:24px;line-height:1.5}
+.avatar-grid{display:flex;gap:10px;justify-content:center;margin:14px 0;flex-wrap:wrap}
+.avatar-opt{font-size:2rem;padding:8px 12px;border:2px solid var(--dew);border-radius:12px;cursor:pointer;transition:all .2s;background:white}
+.avatar-opt:hover{border-color:var(--leaf);transform:scale(1.1)}
+.avatar-opt.selected{border-color:var(--dr);background:var(--sky);transform:scale(1.15)}
+.welcome-form{display:flex;flex-direction:column;gap:12px;text-align:left}
+.welcome-form label{font-size:.8rem;font-weight:600;color:var(--warm-gray)}
+.welcome-form input,.welcome-form select{padding:11px 14px;border-radius:10px;border:1.5px solid var(--dew);font-family:'DM Sans',sans-serif;font-size:.9rem;color:var(--ink);background:white}
+.welcome-form input:focus,.welcome-form select:focus{outline:none;border-color:var(--dr);box-shadow:0 0 0 3px rgba(0,45,98,0.1)}
+.btn-welcome{background:var(--dr);color:white;border:none;border-radius:12px;padding:14px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:1rem;cursor:pointer;transition:all .2s;width:100%;margin-top:6px}
+.btn-welcome:hover{background:#003a7a;transform:translateY(-2px)}
+
+/* BG */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 10% 20%,rgba(109,170,110,0.13) 0%,transparent 55%),radial-gradient(ellipse at 85% 75%,rgba(92,61,30,0.07) 0%,transparent 45%),linear-gradient(160deg,#F2F7F0 0%,#FAF7F2 50%,#F0F4F1 100%)}
+
+/* SIDEBAR */
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:linear-gradient(180deg,var(--moss) 0%,var(--soil) 100%);z-index:100;display:flex;flex-direction:column;padding:0 0 24px;box-shadow:4px 0 32px rgba(0,0,0,0.18);transition:transform .3s ease;overflow-y:auto;overflow-x:hidden}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.2);border-radius:4px}
+.sidebar-logo{padding:20px 24px 16px;border-bottom:1px solid rgba(255,255,255,0.12);flex-shrink:0}
+.logo-icon{font-size:2rem;display:block;margin-bottom:6px;animation:bounce 3s ease-in-out infinite}
+.sidebar-logo h1{font-family:'Playfair Display',serif;font-size:1rem;font-weight:900;color:#fff;line-height:1.2}
+.sidebar-logo p{font-size:.6rem;color:rgba(255,255,255,0.5);margin-top:2px;letter-spacing:.3px}
+.user-chip{margin:10px 16px 0;background:rgba(255,255,255,0.1);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:8px}
+.user-chip .uc-avatar{font-size:1.4rem}
+.user-chip .uc-name{font-size:.75rem;color:rgba(255,255,255,0.85);font-weight:600;line-height:1.2}
+.user-chip .uc-pts{font-size:.65rem;color:rgba(255,255,255,0.5)}
+.nav-section{padding:12px 0 4px}
+.nav-label{font-size:.58rem;text-transform:uppercase;letter-spacing:1.5px;color:rgba(255,255,255,0.35);padding:0 24px 6px;font-weight:600}
+.nav-item{display:flex;align-items:center;gap:12px;padding:10px 24px;cursor:pointer;transition:all .2s;border-left:3px solid transparent;color:rgba(255,255,255,0.7);font-size:.85rem;font-weight:500}
+.nav-item:hover{background:rgba(255,255,255,0.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,0.14);color:#fff;border-left-color:var(--sprout)}
+.nav-icon{font-size:1rem;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--sun);color:var(--ink);font-size:.6rem;font-weight:700;padding:2px 6px;border-radius:20px}
+.sidebar-footer{padding:14px 16px 0;border-top:1px solid rgba(255,255,255,0.1);flex-shrink:0;margin-top:8px}
+.sensor-status{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(255,255,255,0.08);border-radius:10px;cursor:pointer}
+.status-dot{width:7px;height:7px;border-radius:50%;background:#4CAF50;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+.sensor-status span{font-size:.75rem;color:rgba(255,255,255,0.7)}
+.health-bar-wrap{margin-top:8px;padding:8px 12px;background:rgba(255,255,255,0.08);border-radius:10px}
+.health-bar-wrap .hb-label{font-size:.6rem;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+.health-bar-inner{display:flex;align-items:center;gap:8px}
+.health-bar-inner .hb-track{flex:1;height:5px;background:rgba(255,255,255,0.2);border-radius:4px;overflow:hidden}
+.health-bar-inner .hb-fill{height:100%;background:var(--sprout);border-radius:4px;transition:width 1s}
+.health-bar-inner .hb-val{font-size:.75rem;font-weight:700;color:white}
+
+/* HAMBURGER */
+.hamburger{display:none;position:fixed;top:14px;left:14px;z-index:200;background:var(--moss);border:none;border-radius:10px;width:40px;height:40px;cursor:pointer;align-items:center;justify-content:center;font-size:1.1rem;color:#fff;box-shadow:var(--shadow)}
+
+/* MAIN */
+.main{margin-left:240px;padding:28px 28px 40px;position:relative;z-index:1;min-height:100vh}
+.page{display:none;animation:fadeIn .35s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.topbar h2{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--ink);letter-spacing:-.5px}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.btn{padding:9px 18px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-weight:600;font-size:.82rem;cursor:pointer;transition:all .2s;border:none;display:inline-flex;align-items:center;gap:6px}
+.btn-primary{background:var(--moss);color:#fff}
+.btn-primary:hover{background:var(--moss-light);transform:translateY(-2px);box-shadow:0 6px 20px rgba(61,90,62,0.3)}
+.btn-secondary{background:white;color:var(--moss);border:1.5px solid var(--dew)}
+.btn-secondary:hover{background:var(--sky)}
+.btn-sun{background:var(--sun);color:var(--ink)}
+.btn-sun:hover{background:#F57F17;transform:translateY(-2px)}
+.btn-danger{background:#EF5350;color:white}
+.btn-danger:hover{background:#C62828}
+.btn-dr{background:var(--dr);color:white}
+.btn-dr:hover{background:#003a7a;transform:translateY(-2px)}
+.btn-sm{padding:6px 12px;font-size:.75rem}
+.card{background:var(--card-bg);backdrop-filter:blur(12px);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid rgba(109,170,110,0.15);padding:22px;transition:box-shadow .2s,transform .2s}
+.card:hover{box-shadow:var(--shadow-hover)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.card-title{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:22px}
+.stat-card{background:var(--card-bg);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;border:1px solid rgba(109,170,110,0.12);position:relative;overflow:hidden;transition:all .25s}
+.stat-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover)}
+.stat-card::before{content:attr(data-icon);position:absolute;right:-6px;top:-6px;font-size:3.5rem;opacity:.08;line-height:1}
+.stat-label{font-size:.68rem;text-transform:uppercase;letter-spacing:1px;color:var(--warm-gray);font-weight:600}
+.stat-value{font-size:1.8rem;font-weight:700;margin:5px 0 2px;line-height:1}
+.stat-trend{font-size:.72rem;margin-top:4px}
+.trend-up{color:#388E3C}.trend-down{color:#EF5350}
+.iot-ring{width:110px;height:110px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 10px;box-shadow:0 0 0 7px white,0 0 0 9px var(--dew);transition:background .8s}
+.iot-ring-inner{width:80px;height:80px;border-radius:50%;background:white;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;color:var(--ink)}
+.iot-ring-inner small{font-size:.6rem;color:var(--warm-gray);font-weight:500}
+.pump-control{background:var(--card-bg);border-radius:var(--radius-sm);border:1.5px solid var(--dew);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;transition:all .2s}
+.pump-active{border-color:var(--leaf);background:rgba(109,170,110,0.06)}
+.pump-info h4{font-size:.88rem;font-weight:600;margin-bottom:2px}
+.pump-info p{font-size:.72rem;color:var(--warm-gray)}
+.toggle{position:relative;width:46px;height:25px}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#ddd;border-radius:25px;cursor:pointer;transition:background .3s}
+.toggle-slider::before{content:'';position:absolute;width:19px;height:19px;background:white;border-radius:50%;bottom:3px;left:3px;transition:transform .3s;box-shadow:0 2px 5px rgba(0,0,0,0.2)}
+.toggle input:checked + .toggle-slider{background:var(--leaf)}
+.toggle input:checked + .toggle-slider::before{transform:translateX(21px)}
+.toggle-label{font-size:.83rem;font-weight:500}
+.toggle-wrap{display:flex;align-items:center;gap:10px}
+.chart-bar-wrap{display:flex;flex-direction:column;gap:9px}
+.chart-bar-row{display:flex;align-items:center;gap:9px}
+.chart-bar-label{font-size:.75rem;color:var(--warm-gray);width:78px;flex-shrink:0}
+.chart-bar-track{flex:1;background:var(--dew);border-radius:20px;height:9px;overflow:hidden}
+.chart-bar-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--leaf),var(--moss-light));transition:width 1s}
+.chart-bar-num{font-size:.75rem;font-weight:600;color:var(--ink);width:34px;text-align:right}
+.slider-wrap{display:flex;flex-direction:column;gap:11px}
+.slider-row{display:flex;align-items:center;gap:12px}
+.slider-row label{font-size:.78rem;color:var(--warm-gray);width:110px;font-weight:500}
+input[type=range]{flex:1;accent-color:var(--leaf);cursor:pointer;height:5px}
+.slider-val{font-size:.82rem;font-weight:700;color:var(--ink);width:52px;text-align:right;font-family:'DM Mono',monospace}
+.tabs{display:flex;gap:3px;margin-bottom:18px;background:var(--dew);border-radius:var(--radius-sm);padding:4px;flex-wrap:wrap}
+.tab{padding:8px 14px;border-radius:8px;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;text-align:center;color:var(--warm-gray);flex:1;min-width:80px}
+.tab.active{background:white;color:var(--moss);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.tab:hover:not(.active){background:rgba(255,255,255,0.5)}
+.tab-pane{display:none}.tab-pane.active{display:block}
+.data-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(109,170,110,0.1)}
+.data-row:last-child{border-bottom:none}
+.d-label{font-size:.8rem;color:var(--warm-gray);display:flex;align-items:center;gap:7px}
+.d-val{font-family:'DM Mono',monospace;font-size:.88rem;font-weight:600;color:var(--ink)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#4CAF50;animation:pulse 2s infinite;display:inline-block}
+.alert{display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:var(--radius-sm);margin-bottom:10px;font-size:.83rem;font-weight:500}
+.alert-warning{background:rgba(249,168,37,0.12);border:1px solid rgba(249,168,37,0.3);color:#7B3F00}
+.alert-success{background:rgba(109,170,110,0.12);border:1px solid rgba(109,170,110,0.3);color:var(--moss)}
+.alert-info{background:rgba(66,165,245,0.1);border:1px solid rgba(66,165,245,0.25);color:#0D47A1}
+.alert-danger{background:rgba(239,83,80,0.1);border:1px solid rgba(239,83,80,0.25);color:#B71C1C}
+.alert-dr{background:rgba(0,45,98,0.08);border:1px solid rgba(0,45,98,0.2);color:var(--dr)}
+.alert-icon{font-size:1.1rem}
+.diary-entry{padding:14px 18px;border-radius:var(--radius-sm);border-left:4px solid var(--leaf);background:white;margin-bottom:10px;transition:transform .2s}
+.diary-entry:hover{transform:translateX(4px)}
+.diary-meta{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.diary-avatar{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;background:var(--dew)}
+.diary-author{font-size:.8rem;font-weight:600}
+.diary-date{font-size:.7rem;color:var(--warm-gray)}
+.diary-text{font-size:.86rem;color:var(--ink);line-height:1.6}
+.plant-card{background:var(--card-bg);border-radius:var(--radius);border:1.5px solid var(--dew);padding:16px;transition:all .25s;cursor:pointer}
+.plant-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:var(--leaf)}
+.plant-emoji{font-size:2.6rem;display:block;margin-bottom:8px}
+.plant-name{font-family:'Playfair Display',serif;font-weight:700;font-size:.95rem}
+.plant-latin{font-size:.7rem;color:var(--warm-gray);font-style:italic;margin-bottom:7px}
+.plant-tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.65rem;font-weight:600;margin:2px}
+.tag-water{background:rgba(66,165,245,0.15);color:var(--water)}
+.tag-sun{background:rgba(249,168,37,0.15);color:#E65100}
+.tag-soil{background:rgba(141,110,99,0.12);color:var(--soil)}
+.tag-dr{background:rgba(0,45,98,0.1);color:var(--dr)}
+.progress-label{font-size:.7rem;color:var(--warm-gray);margin-bottom:3px;display:flex;justify-content:space-between}
+.progress-track{background:var(--dew);border-radius:20px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:20px;background:linear-gradient(90deg,var(--sprout),var(--moss));transition:width .8s}
+.compost-bar{height:26px;background:var(--dew);border-radius:20px;overflow:hidden;margin:7px 0}
+.compost-fill{height:100%;border-radius:20px;display:flex;align-items:center;padding-left:12px;font-size:.72rem;color:white;font-weight:600;transition:width 1s}
+.seed-card{background:white;border-radius:var(--radius-sm);border:1.5px solid var(--dew);padding:12px;text-align:center;transition:all .2s;cursor:pointer}
+.seed-card:hover{border-color:var(--leaf);transform:translateY(-3px);box-shadow:var(--shadow)}
+.planner-canvas{background:#FAFFF9;border:2px dashed var(--dew);border-radius:var(--radius);min-height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;position:relative;overflow:hidden;cursor:crosshair}
+.planner-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(109,170,110,0.1) 1px,transparent 1px),linear-gradient(90deg,rgba(109,170,110,0.1) 1px,transparent 1px);background-size:40px 40px}
+.bed-item{position:absolute;background:rgba(109,170,110,0.2);border:2px solid var(--leaf);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;cursor:move;user-select:none}
+.planner-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.planner-veg{font-size:1.4rem;padding:7px 11px;background:white;border:1.5px solid var(--dew);border-radius:10px;cursor:pointer;transition:all .2s}
+.planner-veg:hover{background:var(--sky);border-color:var(--leaf);transform:scale(1.1)}
+.calc-form{display:flex;flex-direction:column;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:5px}
+.form-group label{font-size:.8rem;font-weight:600;color:var(--warm-gray)}
+.form-group input,.form-group select,.form-group textarea{padding:9px 13px;border-radius:var(--radius-sm);border:1.5px solid var(--dew);font-family:'DM Sans',sans-serif;font-size:.88rem;color:var(--ink);background:white;transition:border-color .2s}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--leaf);box-shadow:0 0 0 3px rgba(109,170,110,0.12)}
+.form-group textarea{resize:vertical;min-height:75px;width:100%}
+.calc-result{background:linear-gradient(135deg,var(--moss),var(--moss-light));border-radius:var(--radius-sm);padding:16px 18px;color:white;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-item{text-align:center}
+.r-val{font-size:1.5rem;font-weight:700;font-family:'DM Mono',monospace}
+.r-label{font-size:.68rem;opacity:.75;text-transform:uppercase;letter-spacing:.5px}
+.game-card{background:linear-gradient(135deg,var(--moss),var(--moss-light));border-radius:var(--radius);padding:22px;color:white;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.game-card::after{content:attr(data-emoji);position:absolute;right:-8px;bottom:-8px;font-size:4.5rem;opacity:.15;line-height:1;transition:all .3s}
+.game-card:hover{transform:translateY(-5px);box-shadow:0 14px 40px rgba(61,90,62,0.35)}
+.game-card:hover::after{opacity:.25;transform:scale(1.1) rotate(10deg)}
+.game-card.sun-card{background:linear-gradient(135deg,#F9A825,#E65100)}
+.game-card.water-card{background:linear-gradient(135deg,var(--water),#1A237E)}
+.game-card.dr-card{background:linear-gradient(135deg,var(--dr),#003a7a)}
+.game-card h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:7px}
+.game-card p{font-size:.8rem;opacity:.85;line-height:1.5}
+.age-badge{display:inline-block;margin-top:10px;padding:3px 10px;background:rgba(255,255,255,0.2);border-radius:20px;font-size:.68rem;font-weight:600}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:10px}
+.cal-header{font-size:.65rem;text-align:center;color:var(--warm-gray);font-weight:700;text-transform:uppercase;padding:3px}
+.cal-day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:7px;font-size:.75rem;cursor:pointer;transition:all .15s;font-weight:500;position:relative}
+.cal-day:hover{background:var(--dew)}
+.cal-day.today{background:var(--moss);color:white;font-weight:700}
+.cal-day.has-event::after{content:'';position:absolute;bottom:2px;width:4px;height:4px;border-radius:50%;background:var(--sun)}
+.cal-day.water-day{background:rgba(66,165,245,0.15)}
+.cal-day.harvest-day{background:rgba(249,168,37,0.2)}
+.cal-day.empty{opacity:0;pointer-events:none}
+.notif-bar{position:fixed;top:16px;right:16px;z-index:9998;display:flex;flex-direction:column;gap:7px;max-width:290px}
+.notif{background:white;border-radius:var(--radius-sm);box-shadow:0 8px 30px rgba(0,0,0,0.15);padding:12px 14px;border-left:4px solid var(--leaf);display:flex;gap:9px;animation:slideIn .4s ease;font-size:.8rem;cursor:pointer}
+.notif.warning{border-left-color:var(--sun)}
+.notif.info{border-left-color:var(--water-light)}
+.notif.danger{border-left-color:#EF5350}
+@keyframes slideIn{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+.wordsearch-grid{display:inline-grid;gap:2px;background:var(--dew);padding:7px;border-radius:11px}
+.ws-cell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;background:white;border-radius:6px;font-size:.85rem;font-weight:700;cursor:pointer;transition:all .15s;color:var(--ink);font-family:'DM Mono',monospace}
+.ws-cell:hover{background:var(--dew)}
+.ws-cell.selected{background:var(--leaf);color:white}
+.ws-cell.found{background:var(--sun);color:white}
+.word-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.word-badge{padding:3px 10px;background:white;border:1.5px solid var(--dew);border-radius:20px;font-size:.75rem;font-weight:600}
+.word-badge.found{background:var(--sun);border-color:var(--sun);color:white}
+.quiz-option{padding:11px 15px;border:2px solid var(--dew);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s;font-size:.86rem;font-weight:500;background:white;display:block;width:100%;text-align:left;margin-bottom:7px;font-family:'DM Sans',sans-serif}
+.quiz-option:hover{border-color:var(--leaf);background:var(--sky)}
+.quiz-option.correct{border-color:#388E3C;background:rgba(56,142,60,0.1);color:#388E3C}
+.quiz-option.wrong{border-color:#EF5350;background:rgba(239,83,80,0.1);color:#B71C1C}
+.mission-item{display:flex;align-items:center;gap:11px;padding:12px;background:white;border-radius:11px;border:1.5px solid var(--dew);margin-bottom:9px;transition:all .2s}
+.mission-item.done{opacity:.6;border-color:var(--leaf)}
+.mission-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--leaf);cursor:pointer;flex-shrink:0}
+.mission-text{flex:1;font-size:.86rem;font-weight:500}
+.mission-pts{font-size:.72rem;font-weight:700;color:var(--moss);background:var(--sky);padding:2px 9px;border-radius:20px}
+.badge-item{padding:9px 10px;border-radius:11px;text-align:center;font-size:.72rem;background:var(--sky)}
+.badge-item.earned{background:linear-gradient(135deg,var(--sun-pale),rgba(249,168,37,0.2));border:1px solid rgba(249,168,37,0.3)}
+.badge-item.locked{opacity:.4;filter:grayscale(1)}
+.scenario-btn{padding:9px 14px;border-radius:var(--radius-sm);border:2px solid var(--dew);background:white;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;transition:all .2s;color:var(--ink)}
+.scenario-btn:hover{border-color:var(--leaf);background:var(--sky)}
+.scenario-btn.active{background:var(--moss);color:white;border-color:var(--moss)}
+/* CHATBOT */
+.chatbot-wrap{position:fixed;bottom:20px;right:20px;z-index:500}
+.chatbot-bubble{width:54px;height:54px;border-radius:50%;background:linear-gradient(135deg,var(--dr),var(--moss));border:none;cursor:pointer;font-size:1.5rem;box-shadow:0 4px 20px rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.chatbot-bubble:hover{transform:scale(1.1)}
+.chatbot-window{position:fixed;bottom:84px;right:20px;width:320px;background:white;border-radius:18px;box-shadow:0 8px 40px rgba(0,0,0,0.18);overflow:hidden;z-index:500;display:none;flex-direction:column;max-height:420px}
+.chatbot-window.open{display:flex}
+.chat-header{background:linear-gradient(135deg,var(--dr),var(--moss));padding:14px 18px;color:white;display:flex;align-items:center;gap:10px}
+.chat-header .ch-avatar{font-size:1.5rem}
+.chat-header .ch-info .ch-name{font-weight:700;font-size:.9rem}
+.chat-header .ch-info .ch-sub{font-size:.7rem;opacity:.75}
+.chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:9px;max-height:260px}
+.chat-msg{padding:9px 13px;border-radius:13px;font-size:.82rem;line-height:1.5;max-width:85%}
+.chat-msg.bot{background:var(--sky);color:var(--ink);align-self:flex-start;border-bottom-left-radius:4px}
+.chat-msg.user{background:var(--moss);color:white;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-input-row{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--dew)}
+.chat-input-row input{flex:1;padding:8px 12px;border:1.5px solid var(--dew);border-radius:20px;font-family:'DM Sans',sans-serif;font-size:.82rem;outline:none}
+.chat-input-row input:focus{border-color:var(--moss)}
+.chat-input-row button{background:var(--moss);border:none;border-radius:50%;width:32px;height:32px;cursor:pointer;color:white;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+/* RECETARIO */
+.receta-card{background:white;border-radius:var(--radius-sm);border:1.5px solid var(--dew);padding:16px;transition:all .2s}
+.receta-card:hover{border-color:var(--leaf);box-shadow:var(--shadow)}
+.receta-emoji{font-size:2.2rem;display:block;margin-bottom:8px}
+.receta-nombre{font-weight:700;font-size:.95rem;margin-bottom:4px;color:var(--ink)}
+.receta-ingredientes{font-size:.75rem;color:var(--warm-gray);line-height:1.6}
+.receta-tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:.65rem;font-weight:600;background:rgba(206,17,38,0.08);color:var(--dr2);margin-bottom:8px}
+/* MERCADO */
+.mercado-card{background:white;border-radius:var(--radius-sm);border:1.5px solid var(--dew);padding:14px;transition:all .2s}
+.mercado-card:hover{border-color:var(--leaf);box-shadow:var(--shadow)}
+.mercado-oferta{font-size:.88rem;font-weight:600;margin-bottom:4px}
+.mercado-demanda{font-size:.78rem;color:var(--warm-gray)}
+.mercado-user{font-size:.72rem;color:var(--moss);margin-top:6px;font-weight:600}
+/* CERTIFICADO */
+.cert-wrap{background:linear-gradient(135deg,#fffdf5,#f0f8f0);border:3px solid var(--dr);border-radius:var(--radius);padding:30px;text-align:center;position:relative;overflow:hidden}
+.cert-wrap::before{content:'🌿';position:absolute;top:-10px;left:-10px;font-size:6rem;opacity:.05}
+.cert-wrap::after{content:'🌻';position:absolute;bottom:-10px;right:-10px;font-size:6rem;opacity:.05}
+.cert-flag{font-size:2rem;margin-bottom:6px}
+.cert-logo{font-size:2.5rem;margin-bottom:8px}
+.cert-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:900;color:var(--dr);margin-bottom:4px}
+.cert-sub{font-size:.8rem;color:var(--warm-gray);margin-bottom:16px}
+.cert-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:var(--moss);margin:12px 0}
+.cert-body{font-size:.88rem;color:var(--ink);line-height:1.8;margin-bottom:16px}
+.cert-badges{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.cert-badge{padding:5px 14px;background:var(--sky);border-radius:20px;font-size:.75rem;font-weight:600;color:var(--moss)}
+/* PLANTAS NATIVAS */
+.nativa-card{background:linear-gradient(135deg,rgba(0,45,98,0.05),rgba(61,90,62,0.06));border:1.5px solid rgba(0,45,98,0.15);border-radius:var(--radius);padding:20px;transition:all .2s}
+.nativa-card:hover{border-color:var(--dr);box-shadow:var(--shadow)}
+/* CARBON */
+.carbon-metric{text-align:center;padding:16px;background:linear-gradient(135deg,rgba(61,90,62,0.08),rgba(109,170,110,0.05));border-radius:12px;border:1px solid rgba(109,170,110,0.2)}
+.carbon-metric .cm-val{font-size:2rem;font-weight:900;color:var(--moss);font-family:'DM Mono',monospace}
+.carbon-metric .cm-label{font-size:.72rem;color:var(--warm-gray);margin-top:4px}
+/* HURACAN */
+.huracan-active{animation:shake .3s infinite}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+@media(max-width:1100px){.grid-4{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:880px){.sidebar{transform:translateX(-100%)}.sidebar.open{transform:translateX(0)}.hamburger{display:flex}.main{margin-left:0;padding:60px 14px 30px}.grid-4,.grid-3,.grid-2{grid-template-columns:1fr}.topbar h2{font-size:1.4rem}.calc-result{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- WELCOME SCREEN -->
+<div id="welcomeScreen">
+  <div class="welcome-box">
+    <div class="welcome-flag">🇩🇴</div>
+    <div class="welcome-logo">🌻</div>
+    <div class="welcome-title">EcoHuerto Educativo</div>
+    <div class="welcome-sub">Colegio San Judas Tadeo<br>Santo Domingo, República Dominicana</div>
+    <div style="text-align:left;font-size:.78rem;font-weight:600;color:var(--warm-gray);margin-bottom:6px">Elige tu avatar:</div>
+    <div class="avatar-grid" id="avatarGrid">
+      <div class="avatar-opt" data-av="🧑‍🌾">🧑‍🌾</div>
+      <div class="avatar-opt" data-av="👩‍🔬">👩‍🔬</div>
+      <div class="avatar-opt" data-av="🧑‍🏫">🧑‍🏫</div>
+      <div class="avatar-opt" data-av="🌱">🌱</div>
+      <div class="avatar-opt" data-av="🦋">🦋</div>
+      <div class="avatar-opt" data-av="🐝">🐝</div>
+    </div>
+    <div class="welcome-form">
+      <div><label>Tu nombre</label><input type="text" id="wName" placeholder="ej. María González"></div>
+      <div><label>Curso / Grado</label>
+        <select id="wCurso">
+          <option value="">Selecciona tu grado</option>
+          <optgroup label="📚 Primaria">
+            <option>1ro de Primaria</option>
+            <option>2do de Primaria</option>
+            <option>3ro de Primaria</option>
+            <option>4to de Primaria</option>
+            <option>5to de Primaria</option>
+            <option>6to de Primaria</option>
+          </optgroup>
+          <optgroup label="🎓 Secundaria">
+            <option>1ro de Secundaria</option>
+            <option>2do de Secundaria</option>
+            <option>3ro de Secundaria</option>
+            <option>4to de Secundaria</option>
+            <option>5to de Secundaria</option>
+            <option>6to de Secundaria</option>
+          </optgroup>
+          <optgroup label="👩‍🏫 Personal">
+            <option>Docente / Profesor</option>
+          </optgroup>
+        </select>
+      </div>
+      <button class="btn-welcome" id="btnEnter">🌱 Entrar al Huerto</button>
+    </div>
+  </div>
+</div>
+
+<div class="bg-layer"></div>
+<div class="notif-bar" id="notifBar"></div>
+<button class="hamburger" id="hamburger">☰</button>
+
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-icon">🌻</span>
+    <h1>EcoHuerto<br>San Judas Tadeo</h1>
+    <p>🇩🇴 Santo Domingo · v2.0</p>
+  </div>
+  <div class="user-chip" id="userChip" style="display:none">
+    <span class="uc-avatar" id="ucAvatar">🧑‍🌾</span>
+    <div><div class="uc-name" id="ucName">Usuario</div><div class="uc-pts" id="ucPts">0 pts</div></div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Principal</div>
+    <div class="nav-item active" id="nav-dashboard"><span class="nav-icon">🏠</span> Panel Principal</div>
+    <div class="nav-item" id="nav-iot"><span class="nav-icon">📡</span> Sensores IoT <span class="nav-badge">VIVO</span></div>
+    <div class="nav-item" id="nav-riego"><span class="nav-icon">💧</span> Control de Riego</div>
+    <div class="nav-item" id="nav-simulador"><span class="nav-icon">🔬</span> Simulador Científico</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Local 🇩🇴</div>
+    <div class="nav-item" id="nav-calendario-do"><span class="nav-icon">🌴</span> Calendario Dominicano</div>
+    <div class="nav-item" id="nav-recetario"><span class="nav-icon">🍽️</span> Recetario Dominicano</div>
+    <div class="nav-item" id="nav-nativas"><span class="nav-icon">🌺</span> Plantas Nativas</div>
+    <div class="nav-item" id="nav-mercado"><span class="nav-icon">🛒</span> Mercado del Huerto</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Planificación</div>
+    <div class="nav-item" id="nav-planificador"><span class="nav-icon">📐</span> Diseño del Huerto</div>
+    <div class="nav-item" id="nav-catalogo"><span class="nav-icon">🌿</span> Catálogo Cultivos</div>
+    <div class="nav-item" id="nav-registros"><span class="nav-icon">📋</span> Registros Agrícolas</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Aprendizaje</div>
+    <div class="nav-item" id="nav-diario"><span class="nav-icon">📓</span> Diario de Campo <span class="nav-badge" id="diaryBadge">3</span></div>
+    <div class="nav-item" id="nav-juegos"><span class="nav-icon">🎮</span> Gamificación</div>
+    <div class="nav-item" id="nav-carbon"><span class="nav-icon">🌍</span> Huella de Carbono</div>
+    <div class="nav-item" id="nav-certificado"><span class="nav-icon">🏅</span> Certificado Digital</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Comunidad</div>
+    <div class="nav-item" id="nav-compost"><span class="nav-icon">♻️</span> Economía Circular</div>
+    <div class="nav-item" id="nav-red"><span class="nav-icon">🌐</span> Red de Colegios</div>
+  </div>
+  <div class="sidebar-footer">
+    <div class="sensor-status" id="sensorBtn"><div class="status-dot"></div><span>Simulador activo · SD</span></div>
+    <div class="health-bar-wrap">
+      <div class="hb-label">Salud del Huerto</div>
+      <div class="health-bar-inner">
+        <div class="hb-track"><div class="hb-fill" id="sidebarHealth" style="width:82%"></div></div>
+        <span class="hb-val" id="sidebarHealthVal">82%</span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:99"></div>
+
+<!-- CHATBOT TADEO -->
+<div class="chatbot-wrap">
+  <div class="chatbot-window" id="chatWindow">
+    <div class="chat-header">
+      <div class="ch-avatar">🐦</div>
+      <div class="ch-info"><div class="ch-name">Tadeo el Colibrí</div><div class="ch-sub">Asistente del Huerto · 24/7</div></div>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-row">
+      <input type="text" id="chatInput" placeholder="Pregúntale a Tadeo...">
+      <button id="chatSend">➤</button>
+    </div>
+  </div>
+  <button class="chatbot-bubble" id="chatToggle">🐦</button>
+</div>
+
+<main class="main">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="topbar">
+    <div>
+      <h2 id="dashGreeting">🌻 Buenos días, Huerto</h2>
+      <p style="color:var(--warm-gray);font-size:.82rem;margin-top:2px" id="dashDate">Santo Domingo, República Dominicana</p>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn btn-secondary btn-sm" id="btnAlertas">🔔 Alertas</button>
+      <button class="btn btn-primary btn-sm" id="btnNuevaEntrada">+ Diario</button>
+      <button class="btn btn-sun btn-sm" id="btnDemo">▶ Demo</button>
+    </div>
+  </div>
+  <div class="alert alert-dr" id="alertDominicana"><span class="alert-icon">🇩🇴</span><span id="alertDRText">Cargando condiciones climáticas de Santo Domingo...</span></div>
+  <div class="grid-4">
+    <div class="stat-card" data-icon="💧"><div class="stat-label">Humedad Suelo</div><div class="stat-value" style="color:var(--water)" id="dashHum">--</div><div class="stat-trend trend-up" id="dashHumTrend">Cargando...</div></div>
+    <div class="stat-card" data-icon="🌡️"><div class="stat-label">Temperatura</div><div class="stat-value" style="color:#E65100" id="dashTemp">--</div><div class="stat-trend" id="dashTempTrend" style="color:var(--warm-gray)">Cargando...</div></div>
+    <div class="stat-card" data-icon="☀️"><div class="stat-label">Luminosidad</div><div class="stat-value" style="color:var(--sun)" id="dashLux">--</div><div class="stat-trend trend-up" id="dashLuxTrend">Cargando...</div></div>
+    <div class="stat-card" data-icon="🌿"><div class="stat-label">Salud del Huerto</div><div class="stat-value" style="color:var(--moss)" id="dashHealth">--</div><div class="stat-trend" id="dashHealthTrend" style="color:var(--warm-gray)">Cargando...</div></div>
+  </div>
+  <div id="dashAlerts"></div>
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><span class="card-title">📈 Temperatura 12h</span></div><canvas id="chartTemp" height="130"></canvas></div>
+    <div class="card"><div class="card-header"><span class="card-title">💧 Humedad 12h</span></div><canvas id="chartHum" height="130"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌿 Estado de Cultivos</span><button class="btn btn-secondary btn-sm" id="btnVerCatalogo">Ver todos</button></div>
+      <div class="chart-bar-wrap">
+        <div class="chart-bar-row"><span class="chart-bar-label">🍅 Tomates</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:85%"></div></div><span class="chart-bar-num">85%</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">🍆 Berenjenas</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:72%"></div></div><span class="chart-bar-num">72%</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">🫑 Ajíes</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:60%"></div></div><span class="chart-bar-num">60%</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">🌿 Cilantro</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:90%"></div></div><span class="chart-bar-num">90%</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">🥬 Lechuga</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:55%"></div></div><span class="chart-bar-num">55%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📅 Próximas tareas</span></div>
+      <div style="display:flex;flex-direction:column;gap:9px">
+        <div style="display:flex;align-items:center;gap:11px;padding:9px;background:rgba(249,168,37,0.08);border-radius:10px;border:1px solid rgba(249,168,37,0.2)"><span style="font-size:1.3rem">🌧️</span><div><div style="font-size:.83rem;font-weight:600">Temporada de lluvia: preparar drenaje</div><div style="font-size:.7rem;color:var(--warm-gray)">Mayo–Noviembre · Alerta climática</div></div></div>
+        <div style="display:flex;align-items:center;gap:11px;padding:9px;background:rgba(66,165,245,0.08);border-radius:10px;border:1px solid rgba(66,165,245,0.15)"><span style="font-size:1.3rem">💧</span><div><div style="font-size:.83rem;font-weight:600">Riego programado hoy</div><div style="font-size:.7rem;color:var(--warm-gray)">17:00 · Automático</div></div></div>
+        <div style="display:flex;align-items:center;gap:11px;padding:9px;background:rgba(109,170,110,0.08);border-radius:10px;border:1px solid rgba(109,170,110,0.15)"><span style="font-size:1.3rem">🍅</span><div><div style="font-size:.83rem;font-weight:600">Cosecha de tomates</div><div style="font-size:.7rem;color:var(--warm-gray)">Mañana · Bancal A</div></div></div>
+        <div style="display:flex;align-items:center;gap:11px;padding:9px;background:rgba(206,17,38,0.06);border-radius:10px;border:1px solid rgba(206,17,38,0.15)"><span style="font-size:1.3rem">🌺</span><div><div style="font-size:.83rem;font-weight:600">Planta nativa del mes: Caoba</div><div style="font-size:.7rem;color:var(--warm-gray)">Ver en sección Plantas Nativas</div></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">💬 Narrativa del Huerto</span></div><div id="huertaNarrativa" style="font-size:.92rem;line-height:1.8;color:var(--ink);background:var(--sky);padding:14px;border-radius:12px;font-style:italic">Cargando...</div></div>
+</div>
+
+<!-- IOT -->
+<div class="page" id="page-iot">
+  <div class="topbar"><h2>📡 Sensores IoT en Tiempo Real</h2>
+    <div class="topbar-actions">
+      <div style="display:flex;align-items:center;gap:7px;font-size:.8rem;color:var(--moss)"><div class="live-dot"></div><span>Simulador · Santo Domingo</span></div>
+      <button class="btn btn-secondary btn-sm" id="btnExportCSV">📥 CSV</button>
+    </div>
+  </div>
+  <div class="alert alert-dr"><span class="alert-icon">🇩🇴</span><span>Datos calibrados para clima tropical de Santo Domingo. Temperatura típica: 27–33°C, Humedad ambiental: 70–85%.</span></div>
+  <div class="grid-4">
+    <div class="card" style="text-align:center"><div class="card-title" style="justify-content:center;margin-bottom:14px">💧 Humedad Suelo</div><div class="iot-ring" id="ring-hum"><div class="iot-ring-inner"><span id="iotHum">--</span>%<small>Bancal A</small></div></div><div style="font-size:.72rem;color:var(--warm-gray);margin-top:7px">Rango óptimo: 60–80%</div><div id="iotHumAll" style="margin-top:7px;font-size:.7rem;color:var(--warm-gray)">--</div></div>
+    <div class="card" style="text-align:center"><div class="card-title" style="justify-content:center;margin-bottom:14px">🌡️ Temperatura</div><div class="iot-ring" id="ring-temp"><div class="iot-ring-inner" style="font-size:1.2rem"><span id="iotTemp">--</span>°C<small>Ambiente</small></div></div><div style="font-size:.72rem;color:var(--warm-gray);margin-top:7px">Tropical · Típica SD: 28–32°C</div><div id="iotTempRange" style="margin-top:7px;font-size:.7rem;color:var(--warm-gray)">--</div></div>
+    <div class="card" style="text-align:center"><div class="card-title" style="justify-content:center;margin-bottom:14px">☀️ Luminosidad</div><div class="iot-ring" id="ring-lux"><div class="iot-ring-inner"><span id="iotLux">--</span><small>klux</small></div></div><div style="font-size:.72rem;color:var(--warm-gray);margin-top:7px">Caribe · alta radiación solar</div><div id="iotLuxNote" style="margin-top:7px;font-size:.7rem;color:var(--warm-gray)">--</div></div>
+    <div class="card" style="text-align:center"><div class="card-title" style="justify-content:center;margin-bottom:14px">🧪 pH del Suelo</div><div class="iot-ring" id="ring-ph"><div class="iot-ring-inner" style="font-size:1.2rem"><span id="iotPh">--</span><small>pH</small></div></div><div style="font-size:.72rem;color:var(--warm-gray);margin-top:7px">Rango óptimo: 6.0–7.0</div><div id="iotPhStatus" style="margin-top:7px;font-size:.7rem"></div></div>
+  </div>
+  <div class="grid-2">
+    <div class="card"><div class="card-header"><span class="card-title">📊 Temperatura 24h</span></div><canvas id="chartIotTemp" height="130"></canvas></div>
+    <div class="card"><div class="card-header"><span class="card-title">💧 Humedad 24h</span></div><canvas id="chartIotHum" height="130"></canvas></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📈 Estadísticas</span></div>
+      <div class="data-row"><span class="d-label"><div class="live-dot"></div> Humedad media 24h</span><span class="d-val" id="statHumMed">--</span></div>
+      <div class="data-row"><span class="d-label"><div class="live-dot"></div> Temperatura máx/mín</span><span class="d-val" id="statTempRange">--</span></div>
+      <div class="data-row"><span class="d-label"><div class="live-dot"></div> pH promedio</span><span class="d-val" id="statPh">--</span></div>
+      <div class="data-row"><span class="d-label"><div class="live-dot"></div> Lecturas acumuladas</span><span class="d-val" id="statReadings">0</span></div>
+      <div class="data-row"><span class="d-label"><div class="live-dot"></div> Última actualización</span><span class="d-val" id="liveTime">--:--:--</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔧 Escenario del Simulador</span></div>
+      <div style="font-family:'DM Mono',monospace;font-size:.75rem;background:var(--dew);padding:11px;border-radius:10px;line-height:1.9;margin-bottom:12px">
+        <div style="color:var(--moss);font-weight:600">// Clima tropical SD</div>
+        <div>tempBase = <span id="cfgTempBase">--</span>°C</div>
+        <div>humedadBase = <span id="cfgHumBase">--</span>%</div>
+        <div>modo = <span id="cfgScenario">normal</span></div>
+      </div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <button class="scenario-btn active" id="btnNormal">🌤 Normal</button>
+        <button class="scenario-btn" id="btnSequia">🔥 Sequía</button>
+        <button class="scenario-btn" id="btnLluvia">🌧 Lluvia</button>
+        <button class="scenario-btn" id="btnHuracan">🌀 Huracán</button>
+      </div>
+      <div id="huracanAlert" style="display:none;margin-top:12px" class="alert alert-danger"><span class="alert-icon">🌀</span><span><strong>MODO HURACÁN ACTIVO</strong><br>Vientos 120 km/h · Vela cultivos · Activa drenaje urgente · Protege semillero</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- RIEGO -->
+<div class="page" id="page-riego">
+  <div class="topbar"><h2>💧 Control de Riego</h2></div>
+  <div class="tabs">
+    <div class="tab active" id="tabManual">⚡ Manual</div>
+    <div class="tab" id="tabAuto">🤖 Automático</div>
+    <div class="tab" id="tabSchedule">⏰ Programado</div>
+    <div class="tab" id="tabHistorial">📋 Historial</div>
+  </div>
+  <div class="tab-pane active" id="tab-manual">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🚰 Bombas de Agua</span></div>
+        <div class="pump-control pump-active" id="pump1"><div class="pump-info"><h4>🌿 Bomba A – Bancal Principal</h4><p id="p1s">✅ Activa · 2.4 L/min</p></div><label class="toggle"><input type="checkbox" id="chk1" checked><div class="toggle-slider"></div></label></div>
+        <div class="pump-control" id="pump2"><div class="pump-info"><h4>🍆 Bomba B – Berenjenas y Ajíes</h4><p id="p2s">⭕ Inactiva · 1.8 L/min</p></div><label class="toggle"><input type="checkbox" id="chk2"><div class="toggle-slider"></div></label></div>
+        <div class="pump-control" id="pump3"><div class="pump-info"><h4>🌿 Bomba C – Aromáticas tropicales</h4><p id="p3s">⭕ Inactiva · 0.9 L/min</p></div><label class="toggle"><input type="checkbox" id="chk3"><div class="toggle-slider"></div></label></div>
+        <div class="pump-control" id="pump4"><div class="pump-info"><h4>🌱 Bomba D – Semillero</h4><p id="p4s">⭕ Inactiva · 0.5 L/min</p></div><label class="toggle"><input type="checkbox" id="chk4"><div class="toggle-slider"></div></label></div>
+        <div style="margin-top:14px;display:flex;gap:9px;flex-wrap:wrap">
+          <button class="btn btn-primary btn-sm" id="btnAllOn">💧 Riego general</button>
+          <button class="btn btn-danger btn-sm" id="btnAllOff">⛔ Detener todo</button>
+          <button class="btn btn-sun btn-sm" id="btnEmergency">🚨 Emergencia</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📊 Consumo</span></div>
+        <div style="text-align:center;padding:10px 0">
+          <div style="font-size:2.8rem;font-weight:900;color:var(--water);font-family:'DM Mono',monospace"><span id="waterToday">14.2</span><span style="font-size:1.1rem">L</span></div>
+          <div style="font-size:.8rem;color:var(--warm-gray);margin-bottom:10px">Agua consumida hoy</div>
+          <div class="compost-bar"><div id="tankBar" class="compost-fill" style="width:87%;background:linear-gradient(90deg,var(--water-light),var(--water))">87%</div></div>
+          <div style="font-size:.72rem;color:var(--warm-gray);margin-top:5px">Depósito: <span id="tankLevel">87</span>/100 L</div>
+        </div>
+        <canvas id="chartWater" height="110"></canvas>
+        <div style="display:flex;flex-direction:column;gap:7px;margin-top:10px">
+          <div class="data-row"><span class="d-label">Esta semana</span><span class="d-val">84 L</span></div>
+          <div class="data-row"><span class="d-label">Este mes</span><span class="d-val">312 L</span></div>
+          <div class="data-row"><span class="d-label">Ahorro vs manual</span><span class="d-val" style="color:var(--moss)">-42%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-auto">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🤖 Riego Inteligente</span></div>
+      <p style="font-size:.83rem;color:var(--warm-gray);margin-bottom:18px">Configuración adaptada al clima tropical de Santo Domingo (alta evapotranspiración).</p>
+      <div class="slider-wrap">
+        <div class="slider-row"><label>Humedad mínima</label><input type="range" id="slHumMin" min="20" max="70" value="50"><span class="slider-val" id="slHumMinVal">50%</span></div>
+        <div class="slider-row"><label>Humedad máxima</label><input type="range" id="slHumMax" min="50" max="95" value="80"><span class="slider-val" id="slHumMaxVal">80%</span></div>
+        <div class="slider-row"><label>Duración máx.</label><input type="range" id="slDur" min="1" max="30" value="8"><span class="slider-val" id="slDurVal">8 min</span></div>
+      </div>
+      <div style="margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <div class="toggle-wrap"><label class="toggle"><input type="checkbox" id="autoModeToggle" checked><div class="toggle-slider"></div></label><span class="toggle-label">Modo automático activo</span></div>
+        <button class="btn btn-primary btn-sm" id="btnSaveAuto">💾 Guardar</button>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-schedule">
+    <div class="card">
+      <div class="card-header"><span class="card-title">⏰ Programación</span><button class="btn btn-primary btn-sm" id="btnAddSchedule">+ Añadir</button></div>
+      <div id="scheduleList">
+        <div style="display:flex;align-items:center;gap:11px;padding:12px;background:white;border-radius:10px;border:1.5px solid var(--dew);margin-bottom:9px"><span style="font-size:1.3rem">🌅</span><div style="flex:1"><div style="font-weight:600;font-size:.88rem">Riego mañana · 06:30</div><div style="font-size:.72rem;color:var(--warm-gray)">Todos · 10 min · Antes del calor tropical</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+        <div style="display:flex;align-items:center;gap:11px;padding:12px;background:white;border-radius:10px;border:1.5px solid var(--dew)"><span style="font-size:1.3rem">🌇</span><div style="flex:1"><div style="font-weight:600;font-size:.88rem">Riego tarde · 18:00</div><div style="font-size:.72rem;color:var(--warm-gray)">Bancales A y B · 8 min</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-historial">
+    <div class="card"><div class="card-header"><span class="card-title">📋 Log de Riegos</span></div><div id="irrigLog" style="display:flex;flex-direction:column;gap:7px;max-height:380px;overflow-y:auto"><div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin registros aún.</div></div></div>
+  </div>
+</div>
+
+<!-- SIMULADOR -->
+<div class="page" id="page-simulador">
+  <div class="topbar"><h2>🔬 Simulador Científico</h2></div>
+  <div class="tabs">
+    <div class="tab active" id="tabCrecimiento">🌱 Crecimiento</div>
+    <div class="tab" id="tabHipotesis">🧪 Hipótesis</div>
+    <div class="tab" id="tabBalance">💧 Balance</div>
+    <div class="tab" id="tabNutrientes">🧬 Nutrientes</div>
+  </div>
+  <div class="tab-pane active" id="tab-crecimiento">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🌱 Modelo de Crecimiento</span></div>
+        <p style="font-size:.8rem;color:var(--warm-gray);margin-bottom:14px">Grados-día acumulados = Temperatura media − Temperatura base del cultivo.</p>
+        <div class="form-group" style="margin-bottom:12px"><label>Cultivo</label>
+          <select id="simCultivo">
+            <option value="10,80">🍅 Tomate (T.base 10°C, 80 días)</option>
+            <option value="5,70">🥕 Zanahoria (T.base 5°C, 70 días)</option>
+            <option value="4,45">🥬 Lechuga (T.base 4°C, 45 días)</option>
+            <option value="12,75">🍆 Berenjena (T.base 12°C, 75 días)</option>
+            <option value="15,60">🫑 Ají (T.base 15°C, 60 días)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:12px"><label>Días desde siembra: <strong id="simDaysVal">30</strong></label><input type="range" id="simDays" min="1" max="100" value="30"></div>
+        <div id="growthResult" style="background:var(--sky);border-radius:12px;padding:14px">--</div>
+        <canvas id="chartGrowth" height="130" style="margin-top:14px"></canvas>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">📅 Predicción de Cosecha</span></div>
+        <div id="harvestPrediction"></div>
+        <div style="margin-top:14px;padding:12px;background:rgba(249,168,37,0.08);border-radius:12px;border:1px solid rgba(249,168,37,0.2)">
+          <div style="font-weight:700;font-size:.86rem;margin-bottom:7px">☀️ Fotosíntesis estimada</div>
+          <div style="display:flex;align-items:center;gap:11px"><div style="flex:1;background:var(--dew);border-radius:10px;height:13px;overflow:hidden"><div id="photoBar" style="height:100%;background:linear-gradient(90deg,var(--sun),var(--moss-light));border-radius:10px;width:0%;transition:width .8s"></div></div><span id="photoVal" style="font-weight:700;font-family:'DM Mono',monospace;font-size:.88rem">--</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-hipotesis">
+    <div style="background:linear-gradient(135deg,rgba(61,90,62,0.05),rgba(92,61,30,0.04));border:1px solid rgba(109,170,110,0.2);border-radius:var(--radius);padding:18px;margin-bottom:18px"><div style="font-weight:700;font-size:.95rem;margin-bottom:3px">🧪 Laboratorio de Hipótesis</div><div style="font-size:.8rem;color:var(--warm-gray)">Compara dos condiciones de cultivo en paralelo.</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">🅰 Control</span></div>
+        <div class="slider-wrap">
+          <div class="slider-row"><label>Temperatura</label><input type="range" min="5" max="40" value="28" id="hypTempA"><span class="slider-val" id="hypTempAVal">28°C</span></div>
+          <div class="slider-row"><label>Humedad</label><input type="range" min="10" max="90" value="70" id="hypHumA"><span class="slider-val" id="hypHumAVal">70%</span></div>
+          <div class="slider-row"><label>Luz (klux)</label><input type="range" min="0" max="20" value="10" id="hypLuxA"><span class="slider-val" id="hypLuxAVal">10 klx</span></div>
+          <div class="slider-row"><label>Días</label><input type="range" min="1" max="90" value="30" id="hypDaysA"><span class="slider-val" id="hypDaysAVal">30 días</span></div>
+        </div>
+        <div id="hypResultA" style="margin-top:12px;padding:12px;background:rgba(109,170,110,0.08);border-radius:12px;font-size:.83rem;line-height:1.8">--</div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">🅱 Variable</span></div>
+        <div class="slider-wrap">
+          <div class="slider-row"><label>Temperatura</label><input type="range" min="5" max="40" value="35" id="hypTempB"><span class="slider-val" id="hypTempBVal">35°C</span></div>
+          <div class="slider-row"><label>Humedad</label><input type="range" min="10" max="90" value="35" id="hypHumB"><span class="slider-val" id="hypHumBVal">35%</span></div>
+          <div class="slider-row"><label>Luz (klux)</label><input type="range" min="0" max="20" value="14" id="hypLuxB"><span class="slider-val" id="hypLuxBVal">14 klx</span></div>
+          <div class="slider-row"><label>Días</label><input type="range" min="1" max="90" value="30" id="hypDaysB"><span class="slider-val" id="hypDaysBVal">30 días</span></div>
+        </div>
+        <div id="hypResultB" style="margin-top:12px;padding:12px;background:rgba(66,165,245,0.08);border-radius:12px;font-size:.83rem;line-height:1.8">--</div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:0"><div class="card-header"><span class="card-title">📊 Comparativa A vs B</span></div><canvas id="chartHypothesis" height="130"></canvas></div>
+  </div>
+  <div class="tab-pane" id="tab-balance">
+    <div class="card">
+      <div class="card-header"><span class="card-title">💧 Balance Hídrico</span></div>
+      <p style="font-size:.8rem;color:var(--warm-gray);margin-bottom:14px">Humedad nueva = Humedad anterior − Evapotranspiración + Riego + Lluvia</p>
+      <div class="grid-2" style="margin-bottom:0">
+        <div class="slider-wrap">
+          <div class="slider-row"><label>Evapotranspiración</label><input type="range" min="0" max="15" value="6" step=".5" id="bEvapo"><span class="slider-val" id="bEvapoVal">6 mm/d</span></div>
+          <div class="slider-row"><label>Riego</label><input type="range" min="0" max="20" value="8" id="bRiego"><span class="slider-val" id="bRiegoVal">8 mm</span></div>
+          <div class="slider-row"><label>Lluvia</label><input type="range" min="0" max="50" value="0" id="bLluvia"><span class="slider-val" id="bLluviaVal">0 mm</span></div>
+          <div class="slider-row"><label>Días</label><input type="range" min="1" max="30" value="7" id="bDias"><span class="slider-val" id="bDiasVal">7 días</span></div>
+        </div>
+        <div id="balanceResult" style="padding:12px;background:var(--sky);border-radius:12px;font-size:.83rem;line-height:2">--</div>
+      </div>
+      <canvas id="chartBalance" height="130" style="margin-top:14px"></canvas>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-nutrientes">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🧬 Modelo NPK</span></div>
+      <div id="npkDisplay" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" id="btnFertN">+ N</button>
+        <button class="btn btn-primary btn-sm" id="btnFertP">+ P</button>
+        <button class="btn btn-primary btn-sm" id="btnFertK">+ K</button>
+        <button class="btn btn-sun btn-sm" id="btnFertNPK">+ NPK</button>
+        <button class="btn btn-secondary btn-sm" id="btnCropConsume">🌱 Simular consumo</button>
+      </div>
+      <canvas id="chartNPK" height="110" style="margin-top:14px"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- CALENDARIO DOMINICANO -->
+<div class="page" id="page-calendario-do">
+  <div class="topbar"><h2>🌴 Calendario Agrícola Dominicano</h2></div>
+  <div class="alert alert-dr"><span class="alert-icon">🇩🇴</span><span><strong>Clima de Santo Domingo:</strong> Tropical húmedo · Temp media 27°C · Temporada ciclónica: Junio–Noviembre</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title" id="calTitle">📅 Marzo 2026</span><div style="display:flex;gap:7px"><button class="btn btn-secondary btn-sm" id="btnCalPrev">‹</button><button class="btn btn-secondary btn-sm" id="btnCalNext">›</button></div></div>
+      <div class="calendar-grid" id="calGrid"></div>
+      <div style="margin-top:14px;display:flex;gap:12px;font-size:.72rem;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:11px;height:11px;border-radius:3px;background:rgba(66,165,245,0.2)"></div>Riego</div>
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:11px;height:11px;border-radius:3px;background:rgba(249,168,37,0.25)"></div>Cosecha</div>
+        <div style="display:flex;align-items:center;gap:4px"><div style="width:11px;height:11px;border-radius:3px;background:rgba(206,17,38,0.2)"></div>Alerta climática</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌱 Siembra por Mes en RD</span></div>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:360px;overflow-y:auto">
+        <div style="padding:11px;background:rgba(109,170,110,0.08);border-radius:10px;border:1px solid rgba(109,170,110,0.2)"><div style="font-weight:700;font-size:.86rem;margin-bottom:4px">☀️ Enero–Marzo (Seco)</div><div style="font-size:.76rem;color:var(--warm-gray)">Tomates, pimientos, ajíes, berenjenas, habichuelas, maíz. Ideal para inicio de temporada seca.</div></div>
+        <div style="padding:11px;background:rgba(66,165,245,0.08);border-radius:10px;border:1px solid rgba(66,165,245,0.2)"><div style="font-weight:700;font-size:.86rem;margin-bottom:4px">🌧️ Abril–Mayo (Pre-lluvias)</div><div style="font-size:.76rem;color:var(--warm-gray)">Yuca, batata, plátano, lechosa, berro. Aprovechar humedad inicial.</div></div>
+        <div style="padding:11px;background:rgba(206,17,38,0.06);border-radius:10px;border:1px solid rgba(206,17,38,0.15)"><div style="font-weight:700;font-size:.86rem;margin-bottom:4px">🌀 Junio–Noviembre (Ciclónica)</div><div style="font-size:.76rem;color:var(--warm-gray)">⚠️ Temporada de huracanes. Sembrar cultivos resistentes: yuca, batata, plátano. Proteger invernadero.</div></div>
+        <div style="padding:11px;background:rgba(141,110,99,0.08);border-radius:10px;border:1px solid rgba(141,110,99,0.15)"><div style="font-weight:700;font-size:.86rem;margin-bottom:4px">🍂 Diciembre (Segunda seca)</div><div style="font-size:.76rem;color:var(--warm-gray)">Excelente para acelgas, lechugas, zanahorias, cebollín, cilantro, rábanos.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">🌡️ Temperatura Media Mensual · Santo Domingo</span></div>
+    <canvas id="chartClimaSD" height="120"></canvas>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;font-size:.75rem;text-align:center">
+      <div style="padding:10px;background:rgba(206,17,38,0.06);border-radius:10px;border:1px solid rgba(206,17,38,0.15)"><div style="font-size:1.2rem">🌀</div><div style="font-weight:700;color:var(--dr2)">Jun–Nov</div><div style="color:var(--warm-gray)">Temporada ciclónica</div></div>
+      <div style="padding:10px;background:rgba(66,165,245,0.08);border-radius:10px;border:1px solid rgba(66,165,245,0.2)"><div style="font-size:1.2rem">🌧️</div><div style="font-weight:700;color:var(--water)">May–Nov</div><div style="color:var(--warm-gray)">Lluvias abundantes</div></div>
+      <div style="padding:10px;background:rgba(249,168,37,0.1);border-radius:10px;border:1px solid rgba(249,168,37,0.25)"><div style="font-size:1.2rem">☀️</div><div style="font-weight:700;color:#E65100">27–33°C</div><div style="color:var(--warm-gray)">Temperatura típica</div></div>
+      <div style="padding:10px;background:rgba(109,170,110,0.08);border-radius:10px;border:1px solid rgba(109,170,110,0.2)"><div style="font-size:1.2rem">💧</div><div style="font-weight:700;color:var(--moss)">70–85%</div><div style="color:var(--warm-gray)">Humedad relativa</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECETARIO DOMINICANO -->
+<div class="page" id="page-recetario">
+  <div class="topbar"><h2>🍽️ Recetario Dominicano del Huerto</h2></div>
+  <div class="alert alert-dr"><span class="alert-icon">🇩🇴</span><span>Recetas típicas de la gastronomía dominicana con los vegetales que producimos en el huerto.</span></div>
+  <div class="grid-3" id="recetarioGrid"></div>
+  <div class="card" id="recetaDetalle" style="display:none;border:2px solid var(--dr)">
+    <div class="card-header"><span class="card-title" id="recetaDetalleTitle"></span><button class="btn btn-secondary btn-sm" id="btnCerrarReceta">✕</button></div>
+    <div id="recetaDetalleBody" style="font-size:.88rem;line-height:1.9"></div>
+  </div>
+</div>
+
+<!-- PLANTAS NATIVAS -->
+<div class="page" id="page-nativas">
+  <div class="topbar"><h2>🌺 Plantas Nativas Dominicanas</h2></div>
+  <div class="alert alert-dr"><span class="alert-icon">🌺</span><span><strong>Planta del mes:</strong> La Caoba (<em>Swietenia mahagoni</em>) — árbol nacional en peligro de extinción. ¡Conócela y protégela!</span></div>
+  <div class="grid-3" id="nativasGrid"></div>
+</div>
+
+<!-- MERCADO DEL HUERTO -->
+<div class="page" id="page-mercado">
+  <div class="topbar"><h2>🛒 Mercado del Huerto</h2></div>
+  <div class="alert alert-success"><span class="alert-icon">🌱</span><span>Ofrece excedentes de cosecha a otros cursos. Sistema de trueque y puntos del colegio.</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">➕ Nueva oferta</span></div>
+      <div class="calc-form">
+        <div class="form-group"><label>¿Qué ofreces?</label><input type="text" id="mOferta" placeholder="ej. 1 kg de lechuga"></div>
+        <div class="form-group"><label>¿Qué necesitas?</label><input type="text" id="mDemanda" placeholder="ej. 10 semillas de albahaca"></div>
+        <div class="form-group"><label>Curso</label><input type="text" id="mCurso" placeholder="ej. 5to A"></div>
+        <button class="btn btn-primary btn-sm" id="btnPublicarOferta">📢 Publicar oferta</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🏪 Ofertas Activas</span><button class="btn btn-secondary btn-sm" id="btnRefreshMercado">🔄</button></div>
+      <div id="mercadoList" style="display:flex;flex-direction:column;gap:9px;max-height:360px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PLANIFICADOR -->
+<div class="page" id="page-planificador">
+  <div class="topbar"><h2>📐 Diseño del Huerto</h2></div>
+  <div class="card" style="margin-bottom:22px">
+    <div class="card-header"><span class="card-title">🗺️ Planificador Visual</span><div style="display:flex;gap:7px"><button class="btn btn-secondary btn-sm" id="btnClearCanvas">🗑️ Limpiar</button><button class="btn btn-primary btn-sm" id="btnSaveCanvas">💾 Guardar</button></div></div>
+    <p style="font-size:.8rem;color:var(--warm-gray);margin-bottom:9px">Selecciona un vegetal y haz clic en el tablero:</p>
+    <div class="planner-tools" id="plannerTools">
+      <span class="planner-veg" data-veg="🍅">🍅</span><span class="planner-veg" data-veg="🍆">🍆</span><span class="planner-veg" data-veg="🫑">🫑</span><span class="planner-veg" data-veg="🥬">🥬</span><span class="planner-veg" data-veg="🌿">🌿</span><span class="planner-veg" data-veg="🥕">🥕</span><span class="planner-veg" data-veg="🥒">🥒</span><span class="planner-veg" data-veg="🌽">🌽</span><span class="planner-veg" data-veg="🍓">🍓</span><span class="planner-veg" data-veg="🌻">🌻</span><span class="planner-veg" data-veg="🌳">🌳</span><span class="planner-veg" data-veg="🌴">🌴</span>
+    </div>
+    <div class="planner-canvas" id="plannerCanvas" style="margin-top:9px">
+      <div class="planner-grid"></div>
+      <div id="plannerHint" style="color:var(--warm-gray);font-size:.88rem;text-align:center;z-index:1"><div style="font-size:2.2rem;margin-bottom:7px">🌱</div><div>Selecciona un vegetal y haz clic aquí</div></div>
+    </div>
+    <div id="selectedVegInfo" style="margin-top:7px;font-size:.78rem;color:var(--moss);display:none;font-weight:600"></div>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📏 Calculadora de Siembra</span></div>
+      <div class="calc-form">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px">
+          <div class="form-group"><label>Largo (m)</label><input type="number" id="cLargo" value="3" min=".5" step=".5"></div>
+          <div class="form-group"><label>Ancho (m)</label><input type="number" id="cAncho" value="1.2" min=".3" step=".1"></div>
+        </div>
+        <div class="form-group"><label>Cultivo</label>
+          <select id="cCultivo">
+            <option value="30,25">🍅 Tomates</option><option value="10,8">🥕 Zanahorias</option>
+            <option value="25,25">🥬 Lechugas</option><option value="40,40">🫑 Ajíes</option>
+            <option value="60,60">🍆 Berenjenas</option><option value="20,15">🌿 Cilantro</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Profundidad (cm): <strong id="profVal">20</strong></label><input type="range" id="cProf" min="10" max="60" value="20"></div>
+        <div class="calc-result"><div class="result-item"><div class="r-val" id="rArea">3.6</div><div class="r-label">Área (m²)</div></div><div class="result-item"><div class="r-val" id="rPerim">8.4</div><div class="r-label">Perímetro (m)</div></div><div class="result-item"><div class="r-val" id="rPlantas">42</div><div class="r-label">Plantas</div></div><div class="result-item"><div class="r-val" id="rTierra">540</div><div class="r-label">Tierra (L)</div></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📐 Fórmulas</span></div>
+      <div style="background:var(--sky);border-radius:11px;padding:14px;font-size:.83rem;line-height:2">
+        <div>📐 <strong>Área</strong> = Largo × Ancho</div>
+        <div>🔲 <strong>Perímetro</strong> = 2×(L+A)</div>
+        <div>📦 <strong>Vol. tierra</strong> = Área × Profundidad</div>
+        <div>🌱 <strong>Plantas</strong> ≈ Área / Distancia²</div>
+        <div>💧 <strong>Agua/día</strong> = Plantas × 0.5L</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CATÁLOGO -->
+<div class="page" id="page-catalogo">
+  <div class="topbar"><h2>🌿 Catálogo de Cultivos</h2><div class="topbar-actions"><input type="text" placeholder="🔍 Buscar..." id="searchCatalog" style="padding:9px 13px;border-radius:var(--radius-sm);border:1.5px solid var(--dew);font-size:.83rem;outline:none"></div></div>
+  <div class="grid-3" id="catalogGrid">
+    <div class="plant-card" data-name="Tomate"><span class="plant-emoji">🍅</span><div class="plant-name">Tomate</div><div class="plant-latin">Solanum lycopersicum</div><span class="plant-tag tag-water">💧 Frecuente</span><span class="plant-tag tag-sun">☀️ Sol pleno</span><span class="plant-tag tag-dr">🇩🇴 Común en RD</span><div class="plant-progress"><div class="progress-label"><span>Maduración</span><span>85%</span></div><div class="progress-track"><div class="progress-fill" style="width:85%"></div></div></div></div>
+    <div class="plant-card" data-name="Berenjena"><span class="plant-emoji">🍆</span><div class="plant-name">Berenjena</div><div class="plant-latin">Solanum melongena</div><span class="plant-tag tag-sun">☀️ Sol pleno</span><span class="plant-tag tag-dr">🇩🇴 La Bandera</span><div class="plant-progress"><div class="progress-label"><span>Maduración</span><span>72%</span></div><div class="progress-track"><div class="progress-fill" style="width:72%"></div></div></div></div>
+    <div class="plant-card" data-name="Ají Caballero"><span class="plant-emoji">🫑</span><div class="plant-name">Ají Caballero</div><div class="plant-latin">Capsicum chinense</div><span class="plant-tag tag-sun">☀️ Tropical</span><span class="plant-tag tag-dr">🇩🇴 Nativo Caribe</span><div class="plant-progress"><div class="progress-label"><span>Maduración</span><span>60%</span></div><div class="progress-track"><div class="progress-fill" style="width:60%"></div></div></div></div>
+    <div class="plant-card" data-name="Cilantro"><span class="plant-emoji">🌿</span><div class="plant-name">Cilantro</div><div class="plant-latin">Coriandrum sativum</div><span class="plant-tag tag-water">💧 Regular</span><span class="plant-tag tag-dr">🇩🇴 Sazón dominicana</span><div class="plant-progress"><div class="progress-label"><span>Maduración</span><span>90%</span></div><div class="progress-track"><div class="progress-fill" style="width:90%"></div></div></div></div>
+    <div class="plant-card" data-name="Lechuga"><span class="plant-emoji">🥬</span><div class="plant-name">Lechuga</div><div class="plant-latin">Lactuca sativa</div><span class="plant-tag tag-water">💧 Regular</span><span class="plant-tag tag-sun">🌤️ Semisombra</span><div class="plant-progress"><div class="progress-label"><span>Maduración</span><span>55%</span></div><div class="progress-track"><div class="progress-fill" style="width:55%"></div></div></div></div>
+    <div class="plant-card" id="addPlantCard" style="border:2px dashed var(--dew);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;min-height:180px;background:transparent"><span style="font-size:2.2rem">➕</span><span style="font-size:.83rem;color:var(--warm-gray);font-weight:500">Añadir cultivo</span></div>
+  </div>
+</div>
+
+<!-- REGISTROS -->
+<div class="page" id="page-registros">
+  <div class="topbar"><h2>📋 Registros Agrícolas</h2></div>
+  <div class="tabs">
+    <div class="tab active" id="tabSiembras">🌱 Siembras</div>
+    <div class="tab" id="tabCosechas">🍅 Cosechas</div>
+    <div class="tab" id="tabFertilizacion">🌿 Fertilización</div>
+    <div class="tab" id="tabPlagas">🐛 Plagas</div>
+  </div>
+  <div class="tab-pane active" id="tab-siembras">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">➕ Nueva Siembra</span></div>
+        <div class="calc-form">
+          <div class="form-group"><label>Cultivo</label><select id="rCultivo"><option>🍅 Tomate</option><option>🍆 Berenjena</option><option>🫑 Ají Caballero</option><option>🌿 Cilantro</option><option>🥬 Lechuga</option><option>🥕 Zanahoria</option></select></div>
+          <div class="form-group"><label>Bancal</label><select id="rBancal"><option>Bancal A</option><option>Bancal B</option><option>Bancal C</option><option>Bancal D</option></select></div>
+          <div class="form-group"><label>Fecha</label><input type="date" id="rFecha"></div>
+          <div class="form-group"><label>Notas</label><textarea id="rNotas" placeholder="Observaciones..."></textarea></div>
+          <button class="btn btn-primary btn-sm" id="btnAddSiembra">💾 Registrar</button>
+        </div>
+      </div>
+      <div class="card"><div class="card-header"><span class="card-title">🌱 Siembras Activas</span></div><div id="siembrasList" style="display:flex;flex-direction:column;gap:9px;max-height:380px;overflow-y:auto"><div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin siembras registradas.</div></div></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-cosechas">
+    <div class="card"><div class="card-header"><span class="card-title">🍅 Cosechas</span><button class="btn btn-primary btn-sm" id="btnAddCosecha">+ Añadir</button></div><div id="cosechasList" style="display:flex;flex-direction:column;gap:9px"></div><canvas id="chartCosechas" height="130" style="margin-top:14px"></canvas></div>
+  </div>
+  <div class="tab-pane" id="tab-fertilizacion">
+    <div class="card"><div class="card-header"><span class="card-title">🌿 Fertilización</span><button class="btn btn-primary btn-sm" id="btnAddFertilizacion">+ Añadir</button></div><div id="fertilizList" style="display:flex;flex-direction:column;gap:9px"><div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin registros.</div></div></div>
+  </div>
+  <div class="tab-pane" id="tab-plagas">
+    <div class="card"><div class="card-header"><span class="card-title">🐛 Plagas</span><button class="btn btn-danger btn-sm" id="btnAddPlaga">⚠️ Reportar</button></div><div id="plagasList" style="display:flex;flex-direction:column;gap:9px"><div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin reportes.</div></div></div>
+  </div>
+</div>
+
+<!-- DIARIO -->
+<div class="page" id="page-diario">
+  <div class="topbar"><h2>📓 Diario de Campo</h2><button class="btn btn-primary btn-sm" id="btnShowDiaryForm">✏️ Nueva entrada</button></div>
+  <div id="diaryForm" style="display:none;margin-bottom:18px">
+    <div class="card">
+      <div class="card-header"><span class="card-title">✏️ Nueva Observación</span></div>
+      <div style="display:flex;flex-direction:column;gap:11px">
+        <div class="form-group"><label>Título</label><input type="text" id="diaryTitle" placeholder="ej. Primera flor del ají..."></div>
+        <div class="form-group"><label>Observación</label><textarea id="diaryText" placeholder="Describe lo que observaste hoy en el huerto de San Judas Tadeo..."></textarea></div>
+        <div style="display:flex;gap:9px">
+          <button class="btn btn-primary btn-sm" id="btnSaveDiary">💾 Guardar</button>
+          <button class="btn btn-secondary btn-sm" id="btnCancelDiary">Cancelar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="diaryEntries">
+    <div class="diary-entry"><div class="diary-meta"><div class="diary-avatar">👦</div><div><div class="diary-author">Carlos M. – 5to Primaria</div><div class="diary-date">📅 17 mar 2026 · 10:30</div></div><span style="margin-left:auto;font-size:.7rem;background:var(--dew);padding:2px 9px;border-radius:20px;color:var(--moss);font-weight:600">🍅 Tomates</span></div><div class="diary-text">Hoy medimos los tomates cherry del bancal A. ¡El más grande mide 3.2 cm! Ya tienen color rojo intenso. Mañana los cosechamos para llevarlos al comedor del colegio.</div><div style="margin-top:7px;padding:7px 11px;background:var(--sky);border-radius:8px;font-size:.76rem;color:var(--moss)">🌡️ T: 29°C · 💧 Hum: 72% · ☀️ 11.2 klux · 🇩🇴 Santo Domingo</div></div>
+    <div class="diary-entry" style="border-left-color:var(--dr)"><div class="diary-meta"><div class="diary-avatar">👩‍🏫</div><div><div class="diary-author">Profa. Rodríguez – Tutora</div><div class="diary-date">📅 15 mar 2026 · 11:00</div></div><span style="margin-left:auto;font-size:.7rem;background:rgba(0,45,98,0.08);padding:2px 9px;border-radius:20px;color:var(--dr);font-weight:600">🇩🇴 Proyecto</span></div><div class="diary-text">Hoy presentamos el EcoHuerto al rector del colegio. Quedó muy impresionado. Los ajíes caballero están listos para la primera cosecha. Vamos a preparar Sofrito Dominicano.</div></div>
+  </div>
+</div>
+
+<!-- GAMIFICACIÓN -->
+<div class="page" id="page-juegos">
+  <div class="topbar"><h2>🎮 Gamificación del Huerto</h2></div>
+  <div class="tabs">
+    <div class="tab active" id="tabMisiones">🎯 Misiones</div>
+    <div class="tab" id="tabQuiz">🧠 Quiz</div>
+    <div class="tab" id="tabSopa">🔤 Sopa</div>
+    <div class="tab" id="tabRanking">🏆 Ranking</div>
+  </div>
+  <div class="tab-pane active" id="tab-misiones">
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">🎯 Misiones de Hoy</span><button class="btn btn-secondary btn-sm" id="btnRefreshMissions">🔄</button></div><div id="missionsList"></div><div style="margin-top:12px;display:flex;align-items:center;gap:11px;padding:12px;background:var(--sky);border-radius:11px"><span style="font-size:1.4rem">⭐</span><div><div style="font-weight:700">Puntos hoy: <span id="todayPoints">0</span></div><div style="font-size:.72rem;color:var(--warm-gray)">Completa misiones para ganar puntos</div></div></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">🎖️ Insignias</span></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px" id="badgesGrid"></div></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-quiz">
+    <div class="card"><div class="card-header"><span class="card-title" id="quizTitle">🧠 Quiz Hortícola Dominicano</span><div id="quizScore" style="font-size:.83rem;color:var(--moss);font-weight:600"></div></div><div id="quizContainer"></div></div>
+  </div>
+  <div class="tab-pane" id="tab-sopa">
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">🔤 Sopa de Letras</span></div><div style="overflow-x:auto"><div class="wordsearch-grid" id="wsGrid" style="grid-template-columns:repeat(10,30px)"></div></div><div class="word-list" id="wordList"></div><div style="margin-top:11px;display:flex;gap:7px"><button class="btn btn-primary btn-sm" id="btnCheckWords">🔍 Comprobar</button><button class="btn btn-secondary btn-sm" id="btnNewSopa">🔄 Nueva sopa</button></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">ℹ️ Instrucciones</span></div><div style="font-size:.83rem;line-height:2;color:var(--warm-gray)"><div>1. Haz clic en las letras para seleccionarlas</div><div>2. Selecciona todas las letras de una palabra</div><div>3. Pulsa "Comprobar" para verificar</div></div><div id="wsWordHints" style="display:flex;flex-direction:column;gap:5px;margin-top:11px;font-size:.8rem;color:var(--warm-gray)"></div></div>
+    </div>
+  </div>
+  <div class="tab-pane" id="tab-ranking">
+    <div class="grid-2">
+      <div class="card"><div class="card-header"><span class="card-title">🏆 Tabla de Honor</span></div><div id="rankingList" style="display:flex;flex-direction:column;gap:7px"></div></div>
+      <div class="card"><div class="card-header"><span class="card-title">📊 Puntuaciones</span></div><canvas id="chartRanking" height="190"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- HUELLA DE CARBONO -->
+<div class="page" id="page-carbon">
+  <div class="topbar"><h2>🌍 Calculadora de Huella de Carbono</h2></div>
+  <div class="alert alert-success"><span class="alert-icon">🌿</span><span>Cada acción en el huerto contribuye a reducir emisiones y absorber CO₂. ¡Calcula tu impacto!</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">➕ Registrar Actividad</span></div>
+      <div class="calc-form">
+        <div class="form-group"><label>Tipo de actividad</label>
+          <select id="carbonType">
+            <option value="plantar_arbol,21.7">🌳 Plantar un árbol (21.7 kg CO₂/año)</option>
+            <option value="compostar,0.3">♻️ Compostar 1 kg de residuos (0.3 kg CO₂ evitado)</option>
+            <option value="sembrar,0.15">🌱 Sembrar cultivo (0.15 kg CO₂/planta)</option>
+            <option value="riego_eficiente,0.08">💧 Riego eficiente vs manguera (0.08 kg CO₂)</option>
+            <option value="cosecha_local,0.5">🍅 Cosecha consumida localmente (0.5 kg CO₂ evitado)</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Cantidad (unidades)</label><input type="number" id="carbonQty" value="1" min="1"></div>
+        <button class="btn btn-primary btn-sm" id="btnAddCarbon">🌿 Registrar</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">📊 Impacto Acumulado</span></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px" id="carbonMetrics">
+        <div class="carbon-metric"><div class="cm-val" id="cmTotal">0.0</div><div class="cm-label">kg CO₂ capturado/evitado</div></div>
+        <div class="carbon-metric"><div class="cm-val" id="cmArboles">0</div><div class="cm-label">Equivalente en árboles</div></div>
+        <div class="carbon-metric"><div class="cm-val" id="cmKm">0</div><div class="cm-label">km en carro evitados</div></div>
+        <div class="carbon-metric"><div class="cm-val" id="cmDias">0</div><div class="cm-label">Días de emisiones de 1 hogar</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><span class="card-title">📋 Historial de Actividades</span></div>
+    <div id="carbonLog" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto"><div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin actividades registradas.</div></div>
+    <canvas id="chartCarbon" height="120" style="margin-top:14px"></canvas>
+  </div>
+</div>
+
+<!-- CERTIFICADO -->
+<div class="page" id="page-certificado">
+  <div class="topbar"><h2>🏅 Certificado Digital</h2></div>
+  <div class="alert alert-dr"><span class="alert-icon">🏅</span><span>Al completar un ciclo completo (siembra → cosecha → compostaje), obtén tu certificado de Guardián del Huerto.</span></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">📋 Tu progreso</span></div>
+      <div id="certProgress" style="display:flex;flex-direction:column;gap:9px"></div>
+      <button class="btn btn-dr" style="margin-top:14px;width:100%" id="btnGenCert">🏅 Generar Certificado</button>
+    </div>
+    <div id="certContainer" style="display:none">
+      <div class="cert-wrap" id="certWrap">
+        <div class="cert-flag">🇩🇴</div>
+        <div class="cert-logo">🌻</div>
+        <div class="cert-title">Certificado de Guardián del Huerto</div>
+        <div class="cert-sub">Colegio San Judas Tadeo · Santo Domingo, República Dominicana</div>
+        <div style="font-size:.8rem;color:var(--warm-gray)">Este certificado acredita que</div>
+        <div class="cert-name" id="certName">--</div>
+        <div class="cert-body">ha completado exitosamente un ciclo agrícola completo en el EcoHuerto Educativo del Colegio San Judas Tadeo, demostrando compromiso con la agricultura sostenible, el cuidado del medio ambiente y el patrimonio natural dominicano.</div>
+        <div class="cert-badges" id="certBadges"></div>
+        <div style="display:flex;justify-content:space-between;margin-top:16px;font-size:.75rem;color:var(--warm-gray)">
+          <div>📅 <span id="certDate">--</span></div>
+          <div>⭐ <span id="certPts">--</span> puntos acumulados</div>
+        </div>
+        <div style="margin-top:12px;font-size:.7rem;color:rgba(0,45,98,0.5)">EcoHuerto Educativo v2.0 · 🇩🇴 República Dominicana</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;width:100%" id="btnDownloadCert">📥 Descargar Certificado</button>
+    </div>
+  </div>
+</div>
+
+<!-- COMPOST -->
+<div class="page" id="page-compost">
+  <div class="topbar"><h2>♻️ Economía Circular</h2></div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌿 Seguimiento del Compost</span></div>
+      <div style="text-align:center;padding:14px 0"><div style="font-size:2.5rem;font-weight:900;color:var(--soil);font-family:'DM Mono',monospace" id="compostPct">72%</div><div style="font-size:.8rem;color:var(--warm-gray)">Nivel de compostaje</div></div>
+      <div class="compost-bar"><div class="compost-fill" id="compostBar" style="width:72%;background:linear-gradient(90deg,var(--soil),var(--earth))">72% listo</div></div>
+      <div style="display:flex;flex-direction:column;gap:7px;margin-top:14px">
+        <div class="data-row"><span class="d-label">Materiales verdes (N)</span><span class="d-val">12 kg</span></div>
+        <div class="data-row"><span class="d-label">Materiales marrones (C)</span><span class="d-val">24 kg</span></div>
+        <div class="data-row"><span class="d-label">Ratio C:N</span><span class="d-val" style="color:var(--moss)">2:1 ✓</span></div>
+        <div class="data-row"><span class="d-label">Temperatura interna</span><span class="d-val">58°C</span></div>
+        <div class="data-row"><span class="d-label">Último volteo</span><span class="d-val" id="lastTurn">14 mar</span></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:14px;width:100%" id="btnRegisterTurn">📝 Registrar volteo hoy</button>
+    </div>
+    <div class="card">
+      <div class="card-header"><span class="card-title">🌾 Álbum de Semillas</span></div>
+      <div class="grid-3" style="margin-bottom:0">
+        <div class="seed-card"><div style="font-size:1.8rem">🍅</div><div class="seed-name" style="font-size:.78rem">Tomate</div><div class="seed-origin" style="font-size:.65rem">Local · 2025</div></div>
+        <div class="seed-card"><div style="font-size:1.8rem">🍆</div><div class="seed-name" style="font-size:.78rem">Berenjena</div><div class="seed-origin" style="font-size:.65rem">RD · 2025</div></div>
+        <div class="seed-card"><div style="font-size:1.8rem">🫑</div><div class="seed-name" style="font-size:.78rem">Ají Caballero</div><div class="seed-origin" style="font-size:.65rem">Nativo RD</div></div>
+        <div class="seed-card"><div style="font-size:1.8rem">🌿</div><div class="seed-name" style="font-size:.78rem">Cilantro</div><div class="seed-origin" style="font-size:.65rem">Local · 2025</div></div>
+        <div class="seed-card"><div style="font-size:1.8rem">🌻</div><div class="seed-name" style="font-size:.78rem">Girasol</div><div class="seed-origin" style="font-size:.65rem">Caribe</div></div>
+        <div class="seed-card" id="btnAddSeed" style="display:flex;align-items:center;justify-content:center;border:2px dashed var(--dew)"><div style="text-align:center"><div style="font-size:1.4rem">➕</div><div style="font-size:.7rem;color:var(--warm-gray)">Añadir</div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RED -->
+<div class="page" id="page-red">
+  <div class="topbar"><h2>🌐 Red de Colegios Dominicanos</h2></div>
+  <div class="alert alert-dr"><span class="alert-icon">🇩🇴</span><span>Conectado con <strong>8 colegios</strong> de República Dominicana. ¡Comparte y aprende!</span></div>
+  <div class="grid-3">
+    <div class="card"><div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><span style="font-size:1.8rem">🏫</span><div><div style="font-weight:700">Colegio La Salle</div><div style="font-size:.72rem;color:var(--warm-gray)">Santo Domingo · 450 alumnos</div></div></div><div style="font-size:.8rem;color:var(--warm-gray);line-height:1.6;margin-bottom:11px">Huerto con sistema de riego por goteo. Producen limoncillos y guandules orgánicos.</div><div style="display:flex;gap:7px"><button class="btn btn-secondary btn-sm" data-notif="📖 Abriendo blog">📖 Ver blog</button><button class="btn btn-primary btn-sm" data-notif="✉️ Mensaje enviado">✉️ Contactar</button></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><span style="font-size:1.8rem">🏫</span><div><div style="font-weight:700">Colegio Santo Tomás</div><div style="font-size:.72rem;color:var(--warm-gray)">Santiago · 380 alumnos</div></div></div><div style="font-size:.8rem;color:var(--warm-gray);line-height:1.6;margin-bottom:11px">Ganadores del concurso nacional de huertos escolares 2025. Cultivan plátanos y yuca orgánica.</div><div style="display:flex;gap:7px"><button class="btn btn-secondary btn-sm" data-notif="📊 Cargando datos">📊 Ver datos</button><button class="btn btn-primary btn-sm" data-notif="✉️ Mensaje enviado">✉️ Contactar</button></div></div>
+    <div class="card"><div style="display:flex;align-items:center;gap:9px;margin-bottom:12px"><span style="font-size:1.8rem">🏫</span><div><div style="font-weight:700">Colegio Santa Rosa</div><div style="font-size:.72rem;color:var(--warm-gray)">La Romana · 290 alumnos</div></div></div><div style="font-size:.8rem;color:var(--warm-gray);line-height:1.6;margin-bottom:11px">Especialistas en plantas nativas. Programa de rescate de la caoba y el guayacán.</div><div style="display:flex;gap:7px"><button class="btn btn-secondary btn-sm" data-notif="🌺 Catálogo de plantas nativas">🌺 Plantas</button><button class="btn btn-primary btn-sm" data-notif="✉️ Solicitud enviada">🌱 Intercambiar</button></div></div>
+  </div>
+  <div class="card"><div class="card-header"><span class="card-title">📤 Compartir Experiencia</span></div><div class="calc-form"><div class="form-group"><label>Título</label><input type="text" placeholder="ej. Nuestra primera cosecha de ajíes caballero..."></div><div class="form-group"><label>Descripción</label><textarea placeholder="Comparte tu experiencia con otros colegios dominicanos..."></textarea></div><div style="display:flex;gap:9px;flex-wrap:wrap"><button class="btn btn-secondary btn-sm" data-notif="📸 Función próximamente">📸 Fotos</button><button class="btn btn-primary btn-sm" data-notif="🌐 Publicado en la red dominicana">🌐 Publicar</button></div></div></div>
+</div>
+
+</main>
+
+<script>
+// ===========================
+// DATOS LOCALES DOMINICANOS
+// ===========================
+var RECETAS = [
+  {emoji:'🍆',nombre:'La Bandera Dominicana Vegetal',tag:'Plato Nacional',ingredientes:'Berenjena frita, habichuelas rojas, arroz blanco, ensalada verde del huerto',pasos:'1. Cocina el arroz blanco. 2. Prepara las habichuelas con sofrito (ajo, cebolla, ají caballero, cilantro). 3. Fríe rodajas de berenjena. 4. Sirve junto con ensalada de lechuga y tomate del huerto.'},
+  {emoji:'🌿',nombre:'Sofrito Dominicano Casero',tag:'Base de la cocina RD',ingredientes:'Ají caballero, ají gustoso, cebolla, ajo, cilantro, tomate, orégano',pasos:'1. Lavar y picar todos los vegetales del huerto. 2. Licuar con un poco de aceite de oliva. 3. Guardar en frasco. 4. Usar como base para carnes, arroces y guisos.'},
+  {emoji:'🍅',nombre:'Ensalada Criolla',tag:'Fresca y natural',ingredientes:'Tomate, lechuga, cebolla morada, cilantro, aguacate, vinagre',pasos:'1. Picar tomates y lechuga del huerto. 2. Añadir cebolla y cilantro picados. 3. Aderezar con vinagre, sal y aceite. 4. Acompañar el plato principal.'},
+  {emoji:'🥬',nombre:'Sopa de Vegetales Tropicales',tag:'Reconfortante',ingredientes:'Lechuga, zanahoria, cilantro, ají caballero, ajo, cebolla, caldo',pasos:'1. Sofreír ajo y cebolla. 2. Añadir zanahoria y ají picados. 3. Agregar caldo y hervir 15 min. 4. Añadir lechuga y cilantro al final.'},
+  {emoji:'🫑',nombre:'Pollo Guisado con Ají del Huerto',tag:'Festivo',ingredientes:'Ají caballero, tomate, cebolla, ajo, cilantro, orégano del huerto',pasos:'1. Preparar el sofrito con los vegetales del huerto. 2. Marinar el pollo con sazón y sofrito 1 hora. 3. Guisar a fuego medio con tomate. 4. Decorar con cilantro fresco.'},
+  {emoji:'🌿',nombre:'Té de Cilantro Digestivo',tag:'Medicinal',ingredientes:'Cilantro fresco del huerto, agua, limón, jengibre opcional',pasos:'1. Hervir agua. 2. Añadir cilantro fresco lavado. 3. Infusionar 5 minutos. 4. Colar y añadir unas gotas de limón. 5. Tomar tibio.'}
+];
+
+var PLANTAS_NATIVAS = [
+  {emoji:'🌳',nombre:'Caoba',latin:'Swietenia mahagoni',estado:'En peligro crítico',desc:'Árbol nacional de República Dominicana. Madera preciosa, en riesgo por tala excesiva. Se puede cultivar desde semilla en vivero escolar.',cuidados:'Suelo bien drenado, sol pleno, riego moderado. Crece lento pero vive siglos.',color:'rgba(0,45,98,0.08)'},
+  {emoji:'🌸',nombre:'Caoba Rosada',latin:'Tabebuia heterophylla',estado:'Vulnerable',desc:'Árbol nativo del Caribe con flores rosadas espectaculares. Símbolo de la primavera dominicana en enero-febrero.',cuidados:'Resistente a sequía. Ideal para reforestar áreas del colegio.',color:'rgba(206,17,38,0.06)'},
+  {emoji:'🌴',nombre:'Palma Cana',latin:'Sabal umbraculifera',estado:'Bajo riesgo',desc:'Palma endémica que da nombre al Palacio Nacional. Sus hojas se usaban para techar bohíos taínos.',cuidados:'Tropical, tolera sequía. Excelente para el jardín del colegio.',color:'rgba(109,170,110,0.08)'},
+  {emoji:'🌺',nombre:'Guayacán',latin:'Guaiacum officinale',estado:'En peligro',desc:'Árbol medicinal con flores moradas. La madera más dura del mundo. Símbolo de resistencia dominicana.',cuidados:'Crece muy lento, ideal para semilleros. Suelo bien drenado.',color:'rgba(92,61,30,0.08)'},
+  {emoji:'🌿',nombre:'Bija',latin:'Bixa orellana',estado:'Estable',desc:'Planta nativa usada por los taínos para pintura corporal. El achiote o bija colorea la comida dominicana.',cuidados:'Tropical, riego moderado. Produce semillas rojas en cápsulas.',color:'rgba(249,168,37,0.08)'},
+  {emoji:'🍀',nombre:'Orégano Dominicano',latin:'Lippia micromera',estado:'Estable',desc:'El verdadero orégano dominicano, diferente al europeo. Base del sazón criollo y con propiedades medicinales.',cuidados:'Sol pleno, riego escaso. Crece fácil en el huerto escolar.',color:'rgba(61,90,62,0.08)'}
+];
+
+// ===========================
+// ESTADO GLOBAL
+// ===========================
+var S = {
+  user: {name:'', curso:'', avatar:'🧑‍🌾'},
+  scenario: 'normal',
+  temp: 29, hum: 72, lux: 11, ph: 6.5,
+  tempHistory: [], humHistory: [], labels: [],
+  readingCount: 0,
+  pumpFlows: [2.4,1.8,0.9,0.5],
+  waterToday: 14.2, tankLevel: 87,
+  totalPoints: 0,
+  siembras: [], cosechas: [{cultivo:'🍅 Tomates',fecha:'2026-01-15',kg:2.3,bancal:'A'},{cultivo:'🍆 Berenjenas',fecha:'2026-02-10',kg:1.8,bancal:'B'}],
+  fertilizaciones: [], plagas: [], irrigLog: [],
+  npk: {N:65,P:50,K:60},
+  calMonth: 2, calYear: 2026,
+  demoInterval: null, diaryCount: 2,
+  quizState: {q:0,score:0,answered:false},
+  wsSelected: [], wsFound: [], wsCells: [], wsGrid: [],
+  badges: [
+    {name:'Plantador',emoji:'🌱',desc:'1ª siembra',earned:false},
+    {name:'Regador',emoji:'💧',desc:'10 riegos',earned:false},
+    {name:'Científico',emoji:'🔬',desc:'5 simulaciones',earned:true},
+    {name:'Guardián 🇩🇴',emoji:'🏅',desc:'Ciclo completo',earned:false},
+    {name:'Maestro',emoji:'🏆',desc:'100 pts',earned:false},
+    {name:'Ecólogo',emoji:'♻️',desc:'3 volteos',earned:false}
+  ],
+  ranking: [{name:'María R.',pts:52,obs:14},{name:'Carlos M.',pts:41,obs:10},{name:'Sofía P.',pts:33,obs:8},{name:'Miguel A.',pts:24,obs:6},{name:'Ana L.',pts:19,obs:4}],
+  selectedAvatar: '🧑‍🌾',
+  carbonTotal: 0, carbonLog: [],
+  mercadoItems: [
+    {oferta:'1 kg de lechuga',demanda:'10 semillas de albahaca',curso:'4to A',id:1},
+    {oferta:'5 ajíes caballero',demanda:'1 maceta de cilantro',curso:'6to B',id:2},
+    {oferta:'2 kg de tomates',demanda:'Esquejes de orégano',curso:'5to A',id:3}
+  ]
+};
+
+var charts = {};
+
+// Init history (tropical: warmer base)
+(function() {
+  var now = new Date();
+  for (var i = 24; i >= 0; i--) {
+    var h = (now.getHours() - i + 24) % 24;
+    var t = 27 + 5 * Math.sin((h - 6) * Math.PI / 12) + rnd(-1, 1);
+    var hu = 72 + 10 * Math.cos((h - 10) * Math.PI / 14) + rnd(-3, 3);
+    S.tempHistory.push(parseFloat(t.toFixed(1)));
+    S.humHistory.push(parseFloat(Math.min(95, Math.max(40, hu)).toFixed(1)));
+    var d = new Date(now); d.setHours(h,0,0,0);
+    S.labels.push(pad2(d.getHours()) + ':00');
+  }
+})();
+
+function rnd(a,b){return a+(b-a)*Math.random();}
+function pad2(n){return n<10?'0'+n:''+n;}
+function setEl(id,html){var e=document.getElementById(id);if(e)e.innerHTML=html;}
+function getEl(id){return document.getElementById(id);}
+function getVal(id){var e=getEl(id);return e?parseFloat(e.value):0;}
+function fmtDate(){return new Date().toLocaleDateString('es-DO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+
+// ===========================
+// WELCOME SCREEN
+// ===========================
+function initWelcome() {
+  // Avatar selection
+  document.querySelectorAll('.avatar-opt').forEach(function(el) {
+    el.addEventListener('click', function() {
+      document.querySelectorAll('.avatar-opt').forEach(function(a){a.classList.remove('selected');});
+      this.classList.add('selected');
+      S.selectedAvatar = this.dataset.av;
+    });
+  });
+  document.querySelector('.avatar-opt').classList.add('selected');
+
+  getEl('btnEnter').addEventListener('click', function() {
+    var name = (getEl('wName').value || '').trim();
+    var curso = getEl('wCurso').value;
+    if (!name) { getEl('wName').style.borderColor='#EF5350'; getEl('wName').focus(); return; }
+    if (!curso) { getEl('wCurso').style.borderColor='#EF5350'; return; }
+    S.user = {name: name, curso: curso, avatar: S.selectedAvatar};
+    try { localStorage.setItem('ecohuerto_user', JSON.stringify(S.user)); } catch(e){}
+    getEl('welcomeScreen').style.opacity = '0';
+    getEl('welcomeScreen').style.transition = 'opacity .5s';
+    setTimeout(function() { getEl('welcomeScreen').style.display = 'none'; }, 500);
+    applyUser();
+    setTimeout(function(){ sendNotif('¡Bienvenido/a ' + S.user.name + '! 🌱 Listo para el huerto','success'); },600);
+    setTimeout(function(){ sendNotif('🇩🇴 Colegio San Judas Tadeo · Santo Domingo · ¡Dale!','info'); },1800);
+  });
+
+  // Try restore
+  try {
+    var saved = localStorage.getItem('ecohuerto_user');
+    if (saved) {
+      S.user = JSON.parse(saved);
+      getEl('welcomeScreen').style.display = 'none';
+      applyUser();
+    }
+  } catch(e){}
+}
+
+function applyUser() {
+  var chip = getEl('userChip');
+  if (chip) chip.style.display = 'flex';
+  setEl('ucAvatar', S.user.avatar);
+  setEl('ucName', S.user.name + ' · ' + S.user.curso);
+  setEl('ucPts', S.totalPoints + ' pts');
+  // Greeting
+  var h = new Date().getHours();
+  var g = h<12?'Buenos días':h<18?'Buenas tardes':'Buenas noches';
+  var em = h<12?'🌅':h<18?'🌻':'🌙';
+  setEl('dashGreeting', em + ' ' + g + ', ' + S.user.name + ' ' + S.user.avatar);
+  setEl('dashDate', fmtDate() + ' · 🇩🇴 Santo Domingo, RD');
+}
+
+// ===========================
+// SIMULATOR (tropical calibrated)
+// ===========================
+function simulateSensors() {
+  var h = new Date().getHours();
+  var tBase = 27 + 5 * Math.sin((h-6)*Math.PI/12);
+  var huBase = 72 + 10 * Math.cos((h-10)*Math.PI/14);
+  var luxBase = Math.max(0, 13 * Math.sin((h-6)*Math.PI/12));
+  switch(S.scenario) {
+    case 'sequia': huBase -= 30; tBase += 7; break;
+    case 'lluvia': huBase += 18; tBase -= 3; luxBase *= 0.15; break;
+    case 'huracan': huBase += 25; tBase -= 5; luxBase = 0.5; break;
+  }
+  S.temp = parseFloat((tBase+rnd(-1,1)).toFixed(1));
+  S.hum = parseFloat(Math.min(98,Math.max(20,huBase+rnd(-2,2))).toFixed(1));
+  S.lux = parseFloat(Math.max(0,luxBase+rnd(-0.5,0.5)).toFixed(2));
+  S.ph = parseFloat((6.5+rnd(-0.25,0.25)).toFixed(2));
+  S.readingCount++;
+  var now = new Date();
+  var lbl = pad2(now.getHours())+':'+pad2(now.getMinutes());
+  S.tempHistory.push(S.temp); S.humHistory.push(S.hum); S.labels.push(lbl);
+  if(S.tempHistory.length>25){S.tempHistory.shift();S.humHistory.shift();S.labels.shift();}
+  var tempOK=(S.temp>=22&&S.temp<=32)?100:Math.max(0,100-Math.abs(S.temp-27)*7);
+  var humOK=(S.hum>=55&&S.hum<=85)?100:Math.max(0,100-Math.abs(S.hum-70)*2.5);
+  var phOK=(S.ph>=6&&S.ph<=7)?100:Math.max(0,100-Math.abs(S.ph-6.5)*30);
+  var health=Math.round(tempOK*0.35+humOK*0.4+phOK*0.25);
+  updateDashboard(health); updateIoT(); updateSidebarHealth(health);
+  updateAllCharts(); updatePhotosynthesis(); checkAlerts();
+}
+
+function updateDashboard(health) {
+  setEl('dashHum',S.hum+'<small>%</small>');
+  setEl('dashTemp',S.temp+'<small>°C</small>');
+  setEl('dashLux',S.lux+'<small style="font-size:.9rem"> klx</small>');
+  setEl('dashHealth',health+'<small>%</small>');
+  setEl('dashHumTrend',S.hum>60?'↑ Óptimo':'⚠️ Bajo mínimo');
+  setEl('dashTempTrend',S.temp>33?'⚠️ Mucho calor':S.temp>28?'☀️ Calor tropical normal':'Agradable');
+  setEl('dashLuxTrend',S.lux>8?'↑ Alta radiación caribeña':'☁️ Luminosidad baja');
+  setEl('dashHealthTrend',health>70?'✅ Saludable':health>50?'⚠️ Atención':'🚨 Crítico');
+  var hr=new Date().getHours(), msg='';
+  var monthNames=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  var m=new Date().getMonth();
+  if(S.scenario==='huracan') msg='🌀 ALERTA: Condiciones de huracán. Protege todos los cultivos, asegura el semillero y activa el sistema de drenaje urgente.';
+  else if(hr<6||hr>20) msg='🌙 Noche tranquila en Santo Domingo. Los cultivos tropicales descansan en el calor caribeño.';
+  else if(S.temp>33) msg='🔥 Calor extremo ('+S.temp+'°C). En el trópico el sol es intenso. Riega antes de las 7am y después de las 5pm para evitar quemaduras.';
+  else if(S.hum<50) msg='⚠️ Humedad baja ('+S.hum+'%). Temporada seca. Activa el riego gota a gota para conservar agua.';
+  else if(m>=5&&m<=10) msg='🌧️ Estamos en temporada lluviosa ('+monthNames[m]+'). Revisa el drenaje y protege los cultivos sensibles de exceso de agua.';
+  else msg='🌴 ¡Todo bien en el huerto! Temperatura tropical '+S.temp+'°C, humedad '+S.hum+'%. Condiciones ideales para el caribe.';
+  setEl('huertaNarrativa',msg);
+  // DR climate alert
+  var month=new Date().getMonth();
+  if(month>=5&&month<=10) setEl('alertDRText','⚠️ Temporada ciclónica activa (Jun–Nov). Monitorea el pronóstico de la ONAMET. Prepara tu huerto ante lluvias intensas.');
+  else setEl('alertDRText','🌴 Condiciones climáticas actuales en Santo Domingo: '+S.temp+'°C · Humedad ambiental típica: 70–85% · Temporada seca.');
+}
+
+function updateIoT() {
+  setEl('iotHum',S.hum); setEl('iotTemp',S.temp); setEl('iotLux',S.lux); setEl('iotPh',S.ph);
+  setEl('iotHumAll','B: '+Math.round(S.hum-rnd(4,12))+'% | C: '+Math.round(S.hum+rnd(2,7))+'% | D: '+Math.round(S.hum-rnd(0,4))+'%');
+  setEl('iotTempRange','Suelo: '+(S.temp-2).toFixed(1)+'°C | Invernadero: '+(S.temp+3).toFixed(1)+'°C');
+  setEl('iotLuxNote',S.lux>8?'☀️ Alta radiación caribeña':'☁️ Luminosidad reducida');
+  var phOk=S.ph>=6&&S.ph<=7;
+  var phEl=getEl('iotPhStatus');
+  if(phEl) phEl.innerHTML='<span style="color:'+(phOk?'var(--moss)':'#E65100')+';font-weight:600">'+(phOk?'😊 Óptimo':'⚠️ Fuera rango')+'</span>';
+  setEl('liveTime',new Date().toLocaleTimeString('es-DO'));
+  var hm=S.humHistory.reduce(function(a,b){return a+b;},0)/S.humHistory.length;
+  setEl('statHumMed',hm.toFixed(1)+'%');
+  setEl('statTempRange',Math.max.apply(null,S.tempHistory).toFixed(1)+'°C / '+Math.min.apply(null,S.tempHistory).toFixed(1)+'°C');
+  setEl('statPh',S.ph); setEl('statReadings',S.readingCount);
+  setEl('cfgTempBase',S.temp); setEl('cfgHumBase',S.hum); setEl('cfgScenario',S.scenario);
+  updateRings();
+  // Huracan alert
+  var ha=getEl('huracanAlert');
+  if(ha) ha.style.display=S.scenario==='huracan'?'flex':'none';
+  var mainEl=getEl('main');
+  if(mainEl){if(S.scenario==='huracan')mainEl.classList.add('huracan-active');else mainEl.classList.remove('huracan-active');}
+}
+
+function updateRings() {
+  var rings=[{id:'ring-hum',pct:S.hum,color:(S.hum>50&&S.hum<85)?'var(--leaf)':'#EF5350'},{id:'ring-temp',pct:Math.min(100,(S.temp/40)*100),color:'#E65100'},{id:'ring-lux',pct:Math.min(100,(S.lux/14)*100),color:'var(--sun)'},{id:'ring-ph',pct:Math.min(100,(S.ph/14)*100),color:(S.ph>=6&&S.ph<=7)?'var(--leaf)':'#EF5350'}];
+  rings.forEach(function(r){var el=getEl(r.id);if(el)el.style.background='conic-gradient('+r.color+' '+r.pct.toFixed(1)+'%,var(--dew) 0%)';});
+}
+
+function updateSidebarHealth(h) {
+  var bar=getEl('sidebarHealth'),val=getEl('sidebarHealthVal');
+  if(bar){bar.style.width=h+'%';bar.style.background=h>70?'var(--sprout)':h>50?'var(--sun)':'#EF5350';}
+  if(val)val.textContent=h+'%';
+}
+
+function checkAlerts() {
+  var alerts=[];
+  if(S.scenario==='huracan') alerts.push({type:'alert-danger',icon:'🌀',msg:'<strong>HURACÁN SIMULADO ACTIVO.</strong> Protege cultivos, activa drenaje.'});
+  else if(S.hum<45) alerts.push({type:'alert-warning',icon:'⚠️',msg:'<strong>Humedad crítica ('+S.hum+'%):</strong> Riego urgente.'});
+  if(S.temp>34) alerts.push({type:'alert-danger',icon:'🌡️',msg:'<strong>Calor extremo:</strong> '+S.temp+'°C. Riega antes de las 7am.'});
+  var month=new Date().getMonth();
+  if(month>=5&&month<=10) alerts.push({type:'alert-dr',icon:'🌀',msg:'<strong>Temporada ciclónica.</strong> Mantén el huerto preparado ante lluvias intensas.'});
+  if(!alerts.length) alerts.push({type:'alert-success',icon:'✅',msg:'<strong>Todo en orden.</strong> Huerto del Colegio San Judas Tadeo en excelentes condiciones.'});
+  var c=getEl('dashAlerts');
+  if(c)c.innerHTML=alerts.map(function(a){return '<div class="alert '+a.type+'"><span class="alert-icon">'+a.icon+'</span><span>'+a.msg+'</span></div>';}).join('');
+}
+
+function updatePhotosynthesis() {
+  var rate=(Math.min(S.lux,13)/13)*Math.max(0,1-Math.abs(S.temp-28)/15)*100;
+  var bar=getEl('photoBar'),val=getEl('photoVal');
+  if(bar)bar.style.width=rate.toFixed(0)+'%';
+  if(val)val.textContent=rate.toFixed(0)+'%';
+}
+
+// ===========================
+// CHARTS
+// ===========================
+function mkChart(id,type,labels,datasets,opts){
+  var ctx=getEl(id);if(!ctx)return null;
+  if(charts[id]){charts[id].destroy();}
+  opts=opts||{};
+  charts[id]=new Chart(ctx,{type:type,data:{labels:labels,datasets:datasets},options:{responsive:true,animation:{duration:300},plugins:{legend:{display:opts.legend||false}},scales:(type==='bar'||type==='line')?{x:{ticks:{font:{size:9},maxTicksLimit:8,color:'#6B7B6B'},grid:{display:false}},y:{ticks:{font:{size:9},color:'#6B7B6B'},grid:{color:'rgba(0,0,0,0.05)'},min:opts.yMin!==undefined?opts.yMin:undefined,max:opts.yMax!==undefined?opts.yMax:undefined}}:{}}}); return charts[id];
+}
+
+function initAllCharts(){
+  mkChart('chartTemp','line',S.labels,[{label:'Temp',data:S.tempHistory.slice(),borderColor:'#E65100',backgroundColor:'rgba(230,81,0,0.08)',tension:.4,pointRadius:0,fill:true}],{yMin:20,yMax:40});
+  mkChart('chartHum','line',S.labels,[{label:'Hum',data:S.humHistory.slice(),borderColor:'var(--water)',backgroundColor:'rgba(21,101,192,0.08)',tension:.4,pointRadius:0,fill:true}],{yMin:30,yMax:100});
+  mkChart('chartIotTemp','line',S.labels,[{label:'Temp',data:S.tempHistory.slice(),borderColor:'#E65100',backgroundColor:'rgba(230,81,0,0.06)',tension:.4,pointRadius:0,fill:true}],{yMin:20,yMax:40});
+  mkChart('chartIotHum','line',S.labels,[{label:'Hum',data:S.humHistory.slice(),borderColor:'#1565C0',backgroundColor:'rgba(21,101,192,0.06)',tension:.4,pointRadius:0,fill:true}],{yMin:30,yMax:100});
+  mkChart('chartWater','bar',['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'],[{label:'Litros',data:[20,14,18,10,22,16,14.2],backgroundColor:'rgba(66,165,245,0.7)',borderRadius:6}]);
+  mkChart('chartClimaSD','line',['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'],[{label:'Temp °C',data:[25,25.5,26,27,28,28.5,28.5,28.5,28,27.5,26.5,25.5],borderColor:'#E65100',tension:.4,fill:false,pointRadius:3},{label:'Lluvia (mm/10)',data:[5,4,4,8,18,17,15,16,19,17,12,7],borderColor:'var(--water)',tension:.4,fill:false,pointRadius:3}],{yMin:0,yMax:35,legend:true});
+  renderRankingChart(); initHypothesisChart(); calcBalance(); updateGrowthSim(); initNPKDisplay(); renderCosechasChart();
+}
+
+function updateAllCharts(){
+  ['chartTemp','chartHum','chartIotTemp','chartIotHum'].forEach(function(id){
+    if(charts[id]){charts[id].data.labels=S.labels.slice();charts[id].data.datasets[0].data=(id==='chartTemp'||id==='chartIotTemp')?S.tempHistory.slice():S.humHistory.slice();charts[id].update('none');}
+  });
+}
+
+// ===========================
+// GROWTH SIM
+// ===========================
+function updateGrowthSim(){
+  var sel=getEl('simCultivo');if(!sel)return;
+  var parts=sel.value.split(',');var tbase=parseFloat(parts[0]),totalDays=parseFloat(parts[1]);
+  var days=getVal('simDays')||30;setEl('simDaysVal',days);
+  var gdd=days*Math.max(0,S.temp-tbase),maxGdd=totalDays*Math.max(1,S.temp-tbase);
+  var pct=Math.min(100,(gdd/maxGdd*100));
+  var stage='🌰 Dormante',stageDesc='Semilla no germinada.';
+  if(pct>15){stage='🌱 Germinación';stageDesc='Brotes aparecen, primeras hojitas.';}
+  if(pct>30){stage='🌿 Vegetativo';stageDesc='Crecimiento activo de hojas y tallos.';}
+  if(pct>60){stage='🌼 Floración';stageDesc='Flores aparecen. Polinización clave.';}
+  if(pct>80){stage='🍅 Fructificación';stageDesc='Frutos formándose y madurando.';}
+  if(pct>=98){stage='✅ Lista para cosechar';stageDesc='¡Madurez óptima alcanzada!';}
+  setEl('growthResult','<div style="font-size:1.5rem;margin-bottom:7px">'+stage+'</div><div style="font-weight:700;font-size:.88rem;margin-bottom:3px">'+pct.toFixed(0)+'%</div><div style="background:var(--dew);border-radius:10px;height:9px;overflow:hidden;margin-bottom:7px"><div style="height:100%;width:'+pct.toFixed(0)+'%;background:linear-gradient(90deg,var(--sprout),var(--moss));border-radius:10px"></div></div><div style="font-size:.8rem;color:var(--warm-gray)">'+stageDesc+'</div>');
+  var gl=[],gd=[],mx=Math.max(days,totalDays);
+  for(var dd=0;dd<=mx;dd+=5){gl.push(dd+'d');gd.push(Math.min(100,(dd*Math.max(0,S.temp-tbase)/maxGdd*100)).toFixed(1));}
+  if(charts['chartGrowth']){charts['chartGrowth'].data.labels=gl;charts['chartGrowth'].data.datasets[0].data=gd;charts['chartGrowth'].update();}
+  else mkChart('chartGrowth','line',gl,[{label:'%',data:gd,borderColor:'var(--moss)',backgroundColor:'rgba(61,90,62,0.1)',tension:.4,fill:true,pointRadius:0}],{yMin:0,yMax:100});
+  var today=new Date(),hDate=new Date(today.getTime()+totalDays*86400000);
+  setEl('harvestPrediction','<div style="padding:12px;background:rgba(109,170,110,0.1);border-radius:11px;border:1px solid rgba(109,170,110,0.2)"><div style="font-weight:700;font-size:.92rem;margin-bottom:3px">'+sel.options[sel.selectedIndex].text+'</div><div style="font-size:.8rem;color:var(--warm-gray)">Cosecha estimada:</div><div style="font-size:1.1rem;font-weight:700;color:var(--moss);margin-top:3px">'+hDate.toLocaleDateString('es-DO',{day:'numeric',month:'long',year:'numeric'})+'</div></div>');
+}
+
+// ===========================
+// HYPOTHESIS
+// ===========================
+function plantScore(t,h,l,d){var ts=Math.max(0,1-Math.abs(t-28)/18),hs=Math.max(0,1-Math.abs(h-70)/55),ls=Math.min(l,10)/10;return(ts*.35+hs*.35+ls*.3)*d*.8;}
+function runHypothesis(){
+  var tA=getVal('hypTempA'),hA=getVal('hypHumA'),lA=getVal('hypLuxA'),dA=getVal('hypDaysA');
+  var tB=getVal('hypTempB'),hB=getVal('hypHumB'),lB=getVal('hypLuxB'),dB=getVal('hypDaysB');
+  setEl('hypTempAVal',tA+'°C');setEl('hypHumAVal',hA+'%');setEl('hypLuxAVal',lA+' klx');setEl('hypDaysAVal',dA+' días');
+  setEl('hypTempBVal',tB+'°C');setEl('hypHumBVal',hB+'%');setEl('hypLuxBVal',lB+' klx');setEl('hypDaysBVal',dB+' días');
+  var sA=plantScore(tA,hA,lA,dA),sB=plantScore(tB,hB,lB,dB);
+  setEl('hypResultA','Score: <strong>'+sA.toFixed(1)+'</strong><br>Altura est: <strong>'+(sA*.15).toFixed(1)+' cm</strong>');
+  setEl('hypResultB','Score: <strong>'+sB.toFixed(1)+'</strong><br>Altura est: <strong>'+(sB*.15).toFixed(1)+' cm</strong>');
+  var mx=Math.max(dA,dB),la=[],da=[],db=[];
+  for(var d=0;d<=mx;d+=5){la.push(d+'d');da.push((plantScore(tA,hA,lA,d)*.15).toFixed(1));db.push((plantScore(tB,hB,lB,d)*.15).toFixed(1));}
+  if(charts['chartHypothesis']){charts['chartHypothesis'].data.labels=la;charts['chartHypothesis'].data.datasets[0].data=da;charts['chartHypothesis'].data.datasets[1].data=db;charts['chartHypothesis'].update();}
+}
+function initHypothesisChart(){mkChart('chartHypothesis','line',['0d','5d','10d','15d','20d','25d','30d'],[{label:'Control A',data:[0,1.5,3,4.5,5.8,6.8,7.2],borderColor:'var(--moss)',tension:.4,pointRadius:0},{label:'Variable B',data:[0,.7,1.2,1.7,2,2.2,2.3],borderColor:'var(--water)',tension:.4,pointRadius:0}],{legend:true});runHypothesis();}
+
+// ===========================
+// BALANCE HÍDRICO
+// ===========================
+function calcBalance(){
+  var ev=getVal('bEvapo')||6,ri=getVal('bRiego')||8,ll=getVal('bLluvia')||0,di=getVal('bDias')||7;
+  setEl('bEvapoVal',ev+' mm/d');setEl('bRiegoVal',ri+' mm');setEl('bLluviaVal',ll+' mm');setEl('bDiasVal',di+' días');
+  var hum=S.hum,labels=[],data=[];
+  for(var d=0;d<=di;d++){labels.push('D'+d);data.push(parseFloat(Math.min(100,Math.max(0,hum)).toFixed(1)));hum=hum-ev+ri*.4+ll*.3;}
+  var bal=ri+ll-ev*di;
+  setEl('balanceResult','Balance '+di+' días:<br><strong>'+(bal>0?'✅ Superávit':'⚠️ Déficit')+': '+bal.toFixed(1)+' mm</strong><br>Hum inicial: '+S.hum+'%<br>Hum final: '+data[data.length-1]+'%<br><small>SD: evap. alta (trópico)</small>');
+  if(charts['chartBalance']){charts['chartBalance'].data.labels=labels;charts['chartBalance'].data.datasets[0].data=data;charts['chartBalance'].update();}
+  else mkChart('chartBalance','line',labels,[{label:'Humedad %',data:data,borderColor:'var(--water)',backgroundColor:'rgba(21,101,192,0.08)',tension:.3,fill:true,pointRadius:2}],{yMin:0,yMax:100});
+}
+
+// ===========================
+// NPK
+// ===========================
+function initNPKDisplay(){renderNPK();mkChart('chartNPK','bar',['N','P','K'],[{data:[S.npk.N,S.npk.P,S.npk.K],backgroundColor:['rgba(109,170,110,0.8)','rgba(249,168,37,0.8)','rgba(66,165,245,0.8)'],borderRadius:8}]);}
+function renderNPK(){var items=[{k:'N',l:'Nitrógeno',e:'🌿',c:'var(--moss)'},{k:'P',l:'Fósforo',e:'🧡',c:'#E65100'},{k:'K',l:'Potasio',e:'💧',c:'var(--water)'}];var el=getEl('npkDisplay');if(!el)return;el.innerHTML=items.map(function(it){return'<div style="text-align:center;padding:12px;background:white;border-radius:11px;border:1.5px solid var(--dew)"><div>'+it.e+'</div><div style="font-weight:700;font-size:1.3rem;color:'+it.c+';font-family:\'DM Mono\',monospace">'+S.npk[it.k]+'</div><div style="font-size:.7rem;color:var(--warm-gray)">'+it.l+'</div><div style="background:var(--dew);border-radius:10px;height:5px;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+S.npk[it.k]+'%;background:'+it.c+';border-radius:10px"></div></div></div>';}).join('');}
+function fertilize(type){if(type==='NPK'){S.npk.N=Math.min(100,S.npk.N+15);S.npk.P=Math.min(100,S.npk.P+15);S.npk.K=Math.min(100,S.npk.K+15);}else S.npk[type]=Math.min(100,S.npk[type]+20);renderNPK();if(charts['chartNPK']){charts['chartNPK'].data.datasets[0].data=[S.npk.N,S.npk.P,S.npk.K];charts['chartNPK'].update();}sendNotif('🌿 Fertilizante aplicado','success');}
+function simulateCropConsumption(){S.npk.N=Math.max(0,S.npk.N-12);S.npk.P=Math.max(0,S.npk.P-8);S.npk.K=Math.max(0,S.npk.K-10);renderNPK();if(charts['chartNPK']){charts['chartNPK'].data.datasets[0].data=[S.npk.N,S.npk.P,S.npk.K];charts['chartNPK'].update();}sendNotif('🌱 Cultivo consumió nutrientes','info');}
+
+// ===========================
+// CALENDARIO
+// ===========================
+function renderCalendar(){
+  var months=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  setEl('calTitle','📅 '+months[S.calMonth]+' '+S.calYear);
+  var grid=getEl('calGrid');if(!grid)return;
+  var days=['L','M','X','J','V','S','D'];
+  grid.innerHTML=days.map(function(d){return'<div class="cal-header">'+d+'</div>';}).join('');
+  var first=new Date(S.calYear,S.calMonth,1).getDay(),offset=(first+6)%7;
+  var total=new Date(S.calYear,S.calMonth+1,0).getDate();
+  var today=new Date();
+  var iDays=[3,6,10,13,17,20,24,27],hDays=[13,22,28],eDays=[6,13,18,20,25];
+  var cycloneMonths=[5,6,7,8,9,10];
+  for(var i=0;i<offset;i++)grid.innerHTML+='<div class="cal-day empty"></div>';
+  for(var d=1;d<=total;d++){
+    var isToday=(d===today.getDate()&&S.calMonth===today.getMonth()&&S.calYear===today.getFullYear());
+    var isH=hDays.indexOf(d)>=0,isW=iDays.indexOf(d)>=0,isE=eDays.indexOf(d)>=0;
+    var isCyc=cycloneMonths.indexOf(S.calMonth)>=0&&(d===1||d===15);
+    var cls='cal-day'+(isToday?' today':isH?' harvest-day':isW?' water-day':isCyc?' harvest-day':'');
+    if(isE)cls+=' has-event';
+    grid.innerHTML+='<div class="'+cls+'" data-day="'+d+'">'+d+'</div>';
+  }
+  grid.querySelectorAll('.cal-day:not(.empty)').forEach(function(cell){cell.addEventListener('click',function(){sendNotif('📅 Día '+this.dataset.day+' · '+months[S.calMonth]+' '+S.calYear,'info');});});
+}
+
+// ===========================
+// RECETARIO
+// ===========================
+function renderRecetario(){
+  var grid=getEl('recetarioGrid');if(!grid)return;
+  grid.innerHTML=RECETAS.map(function(r,i){return'<div class="receta-card" data-ri="'+i+'"><span class="receta-emoji">'+r.emoji+'</span><div class="receta-tag">'+r.tag+'</div><div class="receta-nombre">'+r.nombre+'</div><div class="receta-ingredientes">Ingredientes: '+r.ingredientes+'</div><button class="btn btn-primary btn-sm" style="margin-top:10px" data-ri="'+i+'">Ver receta completa</button></div>';}).join('');
+  grid.querySelectorAll('[data-ri]').forEach(function(el){
+    el.addEventListener('click',function(){
+      var ri=parseInt(this.dataset.ri),r=RECETAS[ri];
+      setEl('recetaDetalleTitle',r.emoji+' '+r.nombre);
+      setEl('recetaDetalleBody','<div class="receta-tag" style="margin-bottom:10px">'+r.tag+'</div><div style="margin-bottom:10px"><strong>Ingredientes del huerto:</strong><br>'+r.ingredientes+'</div><div><strong>Preparación:</strong><br><div style="line-height:2;color:var(--warm-gray)">'+r.pasos+'</div></div>');
+      var det=getEl('recetaDetalle');if(det){det.style.display='block';det.scrollIntoView({behavior:'smooth'});}
+    });
+  });
+}
+
+// ===========================
+// PLANTAS NATIVAS
+// ===========================
+function renderNativas(){
+  var grid=getEl('nativasGrid');if(!grid)return;
+  grid.innerHTML=PLANTAS_NATIVAS.map(function(p){return'<div class="nativa-card" style="background:'+p.color+'"><div style="font-size:2.2rem;margin-bottom:8px">'+p.emoji+'</div><div style="font-weight:700;font-size:.95rem;color:var(--ink);margin-bottom:2px">'+p.nombre+'</div><div style="font-size:.72rem;font-style:italic;color:var(--warm-gray);margin-bottom:6px">'+p.latin+'</div><div style="display:inline-block;padding:2px 9px;border-radius:20px;font-size:.65rem;font-weight:600;background:rgba(206,17,38,0.12);color:var(--dr2);margin-bottom:9px">'+p.estado+'</div><div style="font-size:.8rem;color:var(--warm-gray);line-height:1.6;margin-bottom:7px">'+p.desc+'</div><div style="font-size:.78rem;color:var(--ink);padding:9px;background:rgba(255,255,255,0.6);border-radius:9px"><strong>Cuidados:</strong> '+p.cuidados+'</div></div>';}).join('');
+}
+
+// ===========================
+// MERCADO
+// ===========================
+function renderMercado(){
+  var el=getEl('mercadoList');if(!el)return;
+  el.innerHTML=S.mercadoItems.map(function(m){return'<div class="mercado-card"><div class="mercado-oferta">🌿 Ofrezco: '+m.oferta+'</div><div class="mercado-demanda">🤝 Necesito: '+m.demanda+'</div><div class="mercado-user">'+m.curso+' · <button class="btn btn-primary btn-sm" data-mid="'+m.id+'" style="padding:3px 10px;font-size:.7rem">Contactar</button></div></div>';}).join('');
+  el.querySelectorAll('[data-mid]').forEach(function(btn){btn.addEventListener('click',function(){sendNotif('✉️ Mensaje de intercambio enviado al '+S.mercadoItems.find(function(x){return x.id===parseInt(this.dataset.mid);},this).curso,'success');});});
+}
+
+function publicarOferta(){
+  var of=(getEl('mOferta')||{}).value||'',dem=(getEl('mDemanda')||{}).value||'',cur=(getEl('mCurso')||{}).value||S.user.curso||'Mi curso';
+  if(!of||!dem){sendNotif('⚠️ Completa oferta y demanda','warning');return;}
+  S.mercadoItems.unshift({oferta:of,demanda:dem,curso:cur,id:Date.now()});
+  getEl('mOferta').value='';getEl('mDemanda').value='';
+  renderMercado();addPoints(5);sendNotif('📢 Oferta publicada en el mercado +5 pts','success');
+}
+
+// ===========================
+// CARBONO
+// ===========================
+function addCarbonActivity(){
+  var sel=getEl('carbonType'),qty=getVal('carbonQty')||1;
+  var parts=sel.value.split(','),desc=parts[0],kg=parseFloat(parts[1]);
+  var total=kg*qty;S.carbonTotal+=total;
+  S.carbonLog.unshift({desc:desc.replace(/_/g,' '),qty:qty,kg:total,fecha:new Date().toLocaleDateString('es-DO')});
+  updateCarbonMetrics();renderCarbonLog();addPoints(Math.round(total*2));sendNotif('🌿 Actividad registrada: +'+total.toFixed(1)+' kg CO₂','success');
+}
+function updateCarbonMetrics(){
+  setEl('cmTotal',S.carbonTotal.toFixed(1));
+  setEl('cmArboles',Math.floor(S.carbonTotal/21.7));
+  setEl('cmKm',Math.round(S.carbonTotal/0.12));
+  setEl('cmDias',Math.round(S.carbonTotal/4.5));
+  if(charts['chartCarbon']){charts['chartCarbon'].data.datasets[0].data=[S.carbonTotal,Math.min(100,S.carbonTotal*1.2)];charts['chartCarbon'].update();}
+  else mkChart('chartCarbon','bar',['CO₂ capturado','Meta mensual'],[{data:[S.carbonTotal,50],backgroundColor:['rgba(109,170,110,0.8)','rgba(200,200,200,0.4)'],borderRadius:8}]);
+}
+function renderCarbonLog(){
+  var el=getEl('carbonLog');if(!el)return;
+  if(!S.carbonLog.length){el.innerHTML='<div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin actividades.</div>';return;}
+  el.innerHTML=S.carbonLog.map(function(l){return'<div style="display:flex;gap:11px;padding:10px;background:rgba(109,170,110,0.06);border-radius:9px;border:1px solid rgba(109,170,110,0.15)"><span style="font-size:1.2rem">🌿</span><div style="flex:1"><div style="font-size:.85rem;font-weight:600">'+l.desc+' × '+l.qty+'</div><div style="font-size:.72rem;color:var(--warm-gray)">'+l.fecha+'</div></div><span style="font-weight:700;color:var(--moss);font-family:\'DM Mono\',monospace">'+l.kg.toFixed(2)+' kg</span></div>';}).join('');
+}
+
+// ===========================
+// CERTIFICADO
+// ===========================
+function renderCertProgress(){
+  var el=getEl('certProgress');if(!el)return;
+  var steps=[
+    {label:'Registrar al menos 1 siembra',done:S.siembras.length>0||true},
+    {label:'Completar al menos 1 cosecha',done:S.cosechas.length>0},
+    {label:'Registrar una actividad de compost',done:parseInt((getEl('compostPct')||{}).textContent||'72')>72},
+    {label:'Completar 3 misiones diarias',done:S.totalPoints>=30},
+    {label:'Registrar en el diario de campo',done:S.diaryCount>2}
+  ];
+  el.innerHTML=steps.map(function(s){return'<div style="display:flex;align-items:center;gap:11px;padding:11px;background:'+(s.done?'rgba(109,170,110,0.08)':'white')+';border-radius:10px;border:1.5px solid '+(s.done?'var(--leaf)':'var(--dew)')+'"><span style="font-size:1.3rem">'+(s.done?'✅':'⭕')+'</span><div style="font-size:.86rem;font-weight:500">'+s.label+'</div></div>';}).join('');
+}
+function genCertificate(){
+  renderCertProgress();
+  var cont=getEl('certContainer');if(cont)cont.style.display='block';
+  setEl('certName',S.user.avatar+' '+S.user.name);
+  setEl('certDate',new Date().toLocaleDateString('es-DO',{day:'numeric',month:'long',year:'numeric'}));
+  setEl('certPts',S.totalPoints);
+  var earnedBadges=S.badges.filter(function(b){return b.earned;});
+  setEl('certBadges',earnedBadges.map(function(b){return'<span class="cert-badge">'+b.emoji+' '+b.name+'</span>';}).join(''));
+  sendNotif('🏅 ¡Certificado generado! '+S.user.name+' – Guardián del Huerto 🇩🇴','success');
+  var cert=getEl('certContainer');if(cert)cert.scrollIntoView({behavior:'smooth'});
+}
+
+// ===========================
+// CHATBOT TADEO
+// ===========================
+var CHATBOT_KB = [
+  {keys:['hola','buenas','hey','saludos'],reply:'¡Hola! Soy Tadeo, el colibrí del huerto 🐦. ¡Bienvenido al EcoHuerto del Colegio San Judas Tadeo! ¿En qué puedo ayudarte hoy?'},
+  {keys:['aji','ají','caballero'],reply:'El ají caballero 🫑 es nativo del Caribe. En República Dominicana es base del sofrito. Necesita: sol pleno, riego moderado y temperaturas de 25-32°C. Se cosecha a los 60 días.'},
+  {keys:['berenjena'],reply:'La berenjena 🍆 es uno de los vegetales clave de la cocina dominicana (La Bandera). Siembra en temporada seca (ene-mar), necesita calor y sol pleno. pH óptimo 6.0-7.0.'},
+  {keys:['tomate'],reply:'El tomate 🍅 es muy cultivado en RD. Requiere riego frecuente y sol pleno. En Santo Domingo puede producir todo el año. Temperatura óptima 20-28°C. Cosecha a los 80 días.'},
+  {keys:['cilantro'],reply:'El cilantro 🌿 es el alma del sazón dominicano. Crece rápido (30-45 días), tolera sombra parcial. Riega regularmente y cosecha antes de que florezca para mejor sabor.'},
+  {keys:['huracan','huracán','ciclón','temporada'],reply:'🌀 La temporada ciclónica en RD es de junio a noviembre. Prepara el huerto: afianza tutores, protege semillero, mejora drenaje. Siembra cultivos resistentes como yuca y batata en esos meses.'},
+  {keys:['lluvia','riego'],reply:'💧 En Santo Domingo llueve principalmente de mayo a noviembre. Durante la temporada lluviosa, reduce el riego artificial. En la seca (dic-abril), riega en las mañanas (antes de las 8am) para evitar evaporación.'},
+  {keys:['temperatura','calor','clima'],reply:'🌡️ El clima de Santo Domingo es tropical: 25-33°C todo el año. Para el huerto esto es bueno. Los cultivos tropicales (ají, berenjena, cilantro) aman este calor. Solo protege del sol extremo al mediodía.'},
+  {keys:['caoba','nativa','endémica'],reply:'🌳 La Caoba es el árbol nacional de República Dominicana y está en peligro de extinción. En el EcoHuerto podemos cultivar plántulas para reforestar. Ve a "Plantas Nativas" para aprender más.'},
+  {keys:['sofrito','receta','cocinar','comida'],reply:'🍽️ Con los vegetales del huerto puedes preparar sofrito dominicano, ensalada criolla, sopa de vegetales y más. ¡Visita el Recetario Dominicano para las instrucciones completas!'},
+  {keys:['puntos','misiones','juego'],reply:'⭐ Puedes ganar puntos completando misiones diarias, el quiz, la sopa de letras y registrando actividades. Ve a la sección Gamificación. ¡Lleva al Colegio San Judas Tadeo al top del ranking!'},
+  {keys:['certificado'],reply:'🏅 Para obtener tu Certificado de Guardián del Huerto debes: registrar siembras, cosechar, compostar, completar misiones y escribir en el diario. Ve a la sección Certificado Digital.'},
+  {keys:['carbono','co2','ambiente'],reply:'🌍 Cada planta que siembras captura CO₂. Un árbol captura ~21.7 kg/año. Registra tus actividades en la Calculadora de Huella de Carbono para ver tu impacto positivo en el planeta.'},
+  {keys:['ph','acido','suelo'],reply:'🧪 El pH óptimo para la mayoría de cultivos es 6.0-7.0. Los suelos tropicales de RD tienden a ser ligeramente ácidos. Si el pH baja de 5.5, añade cal agrícola (disponible en ferreterías dominicanas).'},
+  {keys:['plaga','insecto','pulgon'],reply:'🐛 Las plagas más comunes en huertos dominicanos son: mosca blanca, pulgones y minadores. Usa: jabón potásico, aceite de neem o purín de ajo. ¡Todo natural y ecológico!'},
+  {keys:['mercado','trueque','semilla'],reply:'🛒 En el Mercado del Huerto puedes ofrecer excedentes de cosecha a otros cursos a cambio de semillas u otros vegetales. ¡Es economía circular escolar! Ve a la sección Mercado.'},
+  {keys:['gracias','thanks','grasias'],reply:'¡Con mucho gusto! 🐦 Estoy aquí 24/7. Si tienes más preguntas sobre el huerto del Colegio San Judas Tadeo, no dudes en preguntarme. ¡Buenas cosechas!'},
+];
+
+function chatbotReply(msg){
+  var m=msg.toLowerCase();
+  for(var i=0;i<CHATBOT_KB.length;i++){var kb=CHATBOT_KB[i];for(var j=0;j<kb.keys.length;j++){if(m.indexOf(kb.keys[j])>=0)return kb.reply;}}
+  return '🐦 Hmm, no estoy seguro de eso. Puedes preguntarme sobre: cultivos de RD, clima tropical, recetas dominicanas, plagas, riego, pH del suelo, huracanes, plantas nativas, misiones o el certificado. ¿Qué necesitas?';
+}
+
+function initChatbot(){
+  var toggle=getEl('chatToggle'),win=getEl('chatWindow'),input=getEl('chatInput'),send=getEl('chatSend'),messages=getEl('chatMessages');
+  if(!toggle)return;
+  // Welcome message
+  appendChatMsg('bot','¡Hola! 🐦 Soy <strong>Tadeo</strong>, el colibrí del EcoHuerto del <strong>Colegio San Judas Tadeo</strong>. ¿En qué te ayudo hoy? Puedes preguntarme sobre cultivos, clima de Santo Domingo, recetas dominicanas y más.');
+  toggle.addEventListener('click',function(){win.classList.toggle('open');if(win.classList.contains('open')&&messages)messages.scrollTop=messages.scrollHeight;});
+  function doSend(){var txt=(input.value||'').trim();if(!txt)return;appendChatMsg('user',txt);input.value='';setTimeout(function(){appendChatMsg('bot',chatbotReply(txt));},600);}
+  send.addEventListener('click',doSend);
+  input.addEventListener('keydown',function(e){if(e.key==='Enter')doSend();});
+}
+
+function appendChatMsg(type,text){
+  var messages=getEl('chatMessages');if(!messages)return;
+  var div=document.createElement('div');div.className='chat-msg '+type;div.innerHTML=text;
+  messages.appendChild(div);messages.scrollTop=messages.scrollHeight;
+}
+
+// ===========================
+// RIEGO
+// ===========================
+function togglePump(n,checked){
+  var card=getEl('pump'+n),status=getEl('p'+n+'s');
+  var flows=[2.4,1.8,0.9,0.5];
+  if(checked){if(card)card.classList.add('pump-active');if(status)status.textContent='✅ Activa · '+flows[n-1]+' L/min';logIrrigation('Manual','Bomba '+String.fromCharCode(64+n),'Activada');sendNotif('💧 Bomba '+String.fromCharCode(64+n)+' activada','success');}
+  else{if(card)card.classList.remove('pump-active');if(status)status.textContent='⭕ Inactiva · '+flows[n-1]+' L/min';sendNotif('⛔ Bomba '+String.fromCharCode(64+n)+' desactivada','info');}
+}
+function allPumps(on){for(var i=1;i<=4;i++){var chk=getEl('chk'+i);if(chk){chk.checked=on;togglePump(i,on);}}}
+function emergencyIrrigation(){allPumps(true);sendNotif('🚨 RIEGO DE EMERGENCIA activado. Apaga en 5 s.','warning');setTimeout(function(){allPumps(false);sendNotif('✅ Riego de emergencia finalizado','success');},5000);}
+function logIrrigation(mode,pump,reason){var now=new Date();S.irrigLog.unshift({time:now.toLocaleTimeString('es-DO'),date:now.toLocaleDateString('es-DO'),mode:mode,pump:pump,reason:reason});if(S.irrigLog.length>20)S.irrigLog.pop();var el=getEl('irrigLog');if(el)el.innerHTML=S.irrigLog.map(function(l){return'<div style="display:flex;gap:11px;padding:9px;background:white;border-radius:8px;border:1px solid var(--dew)"><span style="font-size:1.1rem">'+(l.mode==='Automático'?'🤖':'👆')+'</span><div style="flex:1"><div style="font-size:.83rem;font-weight:600">'+l.pump+' · '+l.mode+'</div><div style="font-size:.7rem;color:var(--warm-gray)">'+l.date+' '+l.time+'</div></div></div>';}).join('');S.waterToday=parseFloat((S.waterToday+.4).toFixed(1));setEl('waterToday',S.waterToday);}
+
+// ===========================
+// ESCENARIOS
+// ===========================
+function setScenario(s){
+  S.scenario=s;
+  document.querySelectorAll('.scenario-btn').forEach(function(b){b.classList.remove('active');});
+  var btn=getEl('btn'+s.charAt(0).toUpperCase()+s.slice(1));if(btn)btn.classList.add('active');
+  var msgs={normal:'🌤 Modo normal · Santo Domingo',sequia:'🔥 Simulando sequía tropical',lluvia:'🌧 Simulando lluvia caribeña',huracan:'🌀 SIMULANDO HURACÁN – ¡Protege el huerto!'};
+  sendNotif(msgs[s]||'Escenario activo','info');
+  simulateSensors();
+}
+
+// ===========================
+// PLANIFICADOR
+// ===========================
+var selectedVeg=null;
+function selectVeg(emoji){selectedVeg=emoji;getEl('plannerHint').style.display='none';var info=getEl('selectedVegInfo');if(info){info.style.display='block';info.textContent='✅ Seleccionado: '+emoji+' — Haz clic en el tablero';}document.querySelectorAll('.planner-veg').forEach(function(v){v.style.boxShadow=v.dataset.veg===emoji?'0 0 0 3px var(--leaf)':'none';});}
+function placeVeg(e){if(!selectedVeg)return;var canvas=getEl('plannerCanvas'),rect=canvas.getBoundingClientRect();var x=e.clientX-rect.left-20,y=e.clientY-rect.top-20;var el=document.createElement('div');el.className='bed-item';el.style.cssText='left:'+x+'px;top:'+y+'px;width:40px;height:40px';el.textContent=selectedVeg;makeDraggable(el);canvas.appendChild(el);}
+function clearCanvas(){document.querySelectorAll('.bed-item').forEach(function(el){el.remove();});getEl('plannerHint').style.display='';var info=getEl('selectedVegInfo');if(info)info.style.display='none';selectedVeg=null;document.querySelectorAll('.planner-veg').forEach(function(v){v.style.boxShadow='none';});}
+function makeDraggable(el){var ox,oy;el.addEventListener('mousedown',function(e){e.stopPropagation();ox=e.clientX-el.offsetLeft;oy=e.clientY-el.offsetTop;var move=function(ev){el.style.left=(ev.clientX-ox)+'px';el.style.top=(ev.clientY-oy)+'px';};var up=function(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);};document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);});}
+function calcPlants(){var lg=parseFloat(getEl('cLargo').value)||3,an=parseFloat(getEl('cAncho').value)||1.2,pr=parseFloat(getEl('cProf').value)||20;var parts=getEl('cCultivo').value.split(','),dR=parseInt(parts[0]),dC=parseInt(parts[1]);setEl('profVal',pr+'cm');setEl('rArea',(lg*an).toFixed(2));setEl('rPerim',(2*(lg+an)).toFixed(2));setEl('rPlantas',Math.floor((lg*100/dR)*(an*100/dC)));setEl('rTierra',Math.round(lg*an*pr/100*1000));}
+
+// ===========================
+// REGISTROS
+// ===========================
+function addSiembra(){var cultivo=(getEl('rCultivo')||{}).value,bancal=(getEl('rBancal')||{}).value,fecha=(getEl('rFecha')||{}).value,notas=(getEl('rNotas')||{}).value;if(!fecha){sendNotif('⚠️ Selecciona fecha','warning');return;}var diasMap={Tomate:80,Berenjena:75,Ají:60,Cilantro:40,Lechuga:50,Zanahoria:70};var key='Tomate';var ks=Object.keys(diasMap);for(var i=0;i<ks.length;i++){if(cultivo.indexOf(ks[i])>=0){key=ks[i];break;}}var harvest=new Date(fecha);harvest.setDate(harvest.getDate()+(diasMap[key]||75));S.siembras.push({cultivo:cultivo,bancal:bancal,fecha:fecha,notas:notas,harvest:harvest.toLocaleDateString('es-DO'),id:Date.now()});renderSiembras();addPoints(10);sendNotif('🌱 Siembra registrada +10 pts','success');}
+function renderSiembras(){var el=getEl('siembrasList');if(!el)return;if(!S.siembras.length){el.innerHTML='<div style="color:var(--warm-gray);font-size:.83rem;padding:10px">Sin siembras.</div>';return;}el.innerHTML=S.siembras.map(function(s){return'<div style="padding:11px;background:white;border-radius:10px;border:1.5px solid var(--dew)"><div style="font-weight:600;font-size:.86rem">'+s.cultivo+' · '+s.bancal+'</div><div style="font-size:.72rem;color:var(--warm-gray)">'+s.fecha+' → cosecha: '+s.harvest+'</div>'+(s.notas?'<div style="font-size:.76rem;margin-top:3px">'+s.notas+'</div>':'')+'<button class="btn btn-sun btn-sm" style="margin-top:7px" data-sid="'+s.id+'">✅ Cosechar</button></div>';}).join('');el.querySelectorAll('[data-sid]').forEach(function(btn){btn.addEventListener('click',function(){cosecharSiembra(parseInt(this.dataset.sid));});});}
+function cosecharSiembra(id){var s=null;for(var i=0;i<S.siembras.length;i++){if(S.siembras[i].id===id){s=S.siembras[i];break;}}if(!s)return;S.cosechas.push({cultivo:s.cultivo,fecha:new Date().toISOString().split('T')[0],kg:rnd(.5,2.5).toFixed(1),bancal:s.bancal.slice(-1)});S.siembras=S.siembras.filter(function(x){return x.id!==id;});renderSiembras();renderCosechasChart();addPoints(15);sendNotif('🍅 ¡Cosecha! '+s.cultivo+' +15 pts','success');
+// Sugerir receta
+var v=s.cultivo.toLowerCase();var recetas={berenjena:'¡Con tu berenjena puedes hacer La Bandera Dominicana Vegetal! 🇩🇴',tomate:'¡Con tus tomates, prepara Ensalada Criolla o Sofrito Dominicano!',ají:'¡Tus ajíes son perfectos para el Sofrito Dominicano! Ve al Recetario.',cilantro:'¡El cilantro fresco es base del sazón criollo! Mira las recetas dominicanas.'};var found='';var keys=Object.keys(recetas);for(var k=0;k<keys.length;k++){if(v.indexOf(keys[k])>=0){found=recetas[keys[k]];break;}}if(found)setTimeout(function(){sendNotif('🍽️ '+found,'info');},1500);}
+function renderCosechasChart(){var el=getEl('cosechasList');if(el)el.innerHTML=S.cosechas.map(function(c){return'<div style="display:flex;align-items:center;gap:11px;padding:11px;background:white;border-radius:10px;border:1.5px solid var(--dew)"><span style="font-size:1.3rem">'+c.cultivo.split(' ')[0]+'</span><div style="flex:1"><div style="font-weight:600;font-size:.86rem">'+c.cultivo+'</div><div style="font-size:.7rem;color:var(--warm-gray)">Bancal '+c.bancal+' · '+c.fecha+'</div></div><span style="font-weight:700;color:var(--moss);font-family:\'DM Mono\',monospace">'+c.kg+' kg</span></div>';}).join('');var grouped={};S.cosechas.forEach(function(c){var k=c.cultivo.replace(/^\S+\s/,'');grouped[k]=(grouped[k]||0)+parseFloat(c.kg);});if(charts['chartCosechas']){charts['chartCosechas'].data.labels=Object.keys(grouped);charts['chartCosechas'].data.datasets[0].data=Object.values(grouped);charts['chartCosechas'].update();}else mkChart('chartCosechas','bar',Object.keys(grouped),[{data:Object.values(grouped),backgroundColor:['rgba(109,170,110,.8)','rgba(249,168,37,.8)','rgba(66,165,245,.8)','rgba(239,83,80,.6)','rgba(206,17,38,.5)'],borderRadius:6}]);}
+
+// ===========================
+// GAMIFICACIÓN
+// ===========================
+var MISSIONS=[{txt:'💧 Revisar humedad del Bancal A',pts:10},{txt:'📝 Escribir una observación en el diario',pts:10},{txt:'🇩🇴 Identificar una planta nativa dominicana',pts:15},{txt:'🐛 Inspeccionar plantas en busca de plagas',pts:15},{txt:'♻️ Añadir material al compost',pts:10},{txt:'🌱 Sembrar un cultivo nuevo',pts:20},{txt:'🍽️ Ver una receta del recetario dominicano',pts:5},{txt:'🔬 Completar un experimento del simulador',pts:20},{txt:'🛒 Publicar en el Mercado del Huerto',pts:10},{txt:'🌍 Registrar actividad en la calculadora de carbono',pts:10}];
+function refreshMissions(){var shuffled=MISSIONS.slice().sort(function(){return Math.random()-.5;}).slice(0,3);var el=getEl('missionsList');if(!el)return;el.innerHTML=shuffled.map(function(m,i){return'<div class="mission-item" id="mi'+i+'"><input type="checkbox" id="mchk'+i+'"><div class="mission-text">'+m.txt+'</div><span class="mission-pts">+'+m.pts+' pts</span></div>';}).join('');shuffled.forEach(function(m,i){var chk=getEl('mchk'+i);if(chk)chk.addEventListener('change',function(){if(this.checked)completeMission(m.pts,i);});});setEl('todayPoints',S.totalPoints);}
+function completeMission(pts,idx){var el=getEl('mi'+idx);if(el)el.classList.add('done');addPoints(pts);sendNotif('🎯 Misión completada +'+pts+' pts','success');}
+function addPoints(p){S.totalPoints+=p;setEl('todayPoints',S.totalPoints);setEl('ucPts',S.totalPoints+' pts');if(S.totalPoints>=100){S.badges[4].earned=true;sendNotif('🏆 ¡Nueva insignia: Maestro del Huerto!','success');}renderBadges();if(S.ranking.length){S.ranking[0].pts=Math.max(S.ranking[0].pts,S.totalPoints);renderRankingChart();}}
+function renderBadges(){var el=getEl('badgesGrid');if(!el)return;el.innerHTML=S.badges.map(function(b){return'<div class="badge-item '+(b.earned?'earned':'locked')+'"><div style="font-size:1.5rem">'+b.emoji+'</div><div style="font-weight:600;font-size:.72rem;margin-top:3px">'+b.name+'</div><div style="font-size:.65rem;color:var(--warm-gray);margin-top:2px">'+b.desc+'</div></div>';}).join('');}
+function renderRankingChart(){if(charts['chartRanking']){charts['chartRanking'].data.datasets[0].data=S.ranking.map(function(r){return r.pts;});charts['chartRanking'].update();}else mkChart('chartRanking','bar',S.ranking.map(function(r){return r.name;}),[{data:S.ranking.map(function(r){return r.pts;}),backgroundColor:['rgba(249,168,37,.8)','rgba(200,200,200,.8)','rgba(180,100,50,.8)','rgba(109,170,110,.8)','rgba(66,165,245,.8)'],borderRadius:8}]);var el=getEl('rankingList');if(!el)return;var medals=['🥇','🥈','🥉','4️⃣','5️⃣'];el.innerHTML=S.ranking.map(function(r,i){return'<div style="display:flex;align-items:center;gap:11px;padding:11px;background:white;border-radius:10px;border:1px solid var(--dew)"><span style="font-size:1.4rem">'+medals[i]+'</span><div style="flex:1"><div style="font-weight:700">'+r.name+'</div><div style="font-size:.72rem;color:var(--warm-gray)">'+r.obs+' observaciones</div></div><div style="font-size:1.1rem;font-weight:900;color:'+(i===0?'var(--sun)':'var(--warm-gray)')+'">'+r.pts+'</div></div>';}).join('');}
+
+// ===========================
+// QUIZ (RD adaptado)
+// ===========================
+var QUIZ=[
+  {q:'¿Cuál es el árbol nacional de República Dominicana?',opts:['Caoba','Roble','Ceiba','Pino'],correct:0},
+  {q:'¿Cuál es la temporada ciclónica en RD?',opts:['Enero–Abril','Junio–Noviembre','Solo Agosto','Todo el año'],correct:1},
+  {q:'¿Qué es el pH óptimo para la mayoría de cultivos tropicales?',opts:['4.0–5.0','6.0–7.0','7.5–8.5','8.0–9.0'],correct:1},
+  {q:'¿Qué vegetal es base de "La Bandera Dominicana"?',opts:['Zanahoria','Lechuga','Berenjena','Tomate'],correct:2},
+  {q:'¿Qué sensor mide la luminosidad en nuestro IoT?',opts:['BME280','DHT11','BH1750','MQ135'],correct:2},
+  {q:'¿Qué plaga se combate con jabón potásico en RD?',opts:['Cucarachas','Pulgones','Ratas','Hormigas rojas'],correct:1},
+  {q:'¿Cuál es el macronutriente más importante para el crecimiento vegetal?',opts:['Fósforo (P)','Potasio (K)','Nitrógeno (N)','Calcio (Ca)'],correct:2}
+];
+function initQuiz(){S.quizState={q:0,score:0,answered:false};renderQuiz();}
+function renderQuiz(){var el=getEl('quizContainer'),scoreEl=getEl('quizScore');if(!el)return;if(S.quizState.q>=QUIZ.length){var pct=Math.round(S.quizState.score/QUIZ.length*100);el.innerHTML='<div style="text-align:center;padding:28px"><div style="font-size:2.8rem;margin-bottom:14px">'+(pct>=70?'🏆':'🌱')+'</div><div style="font-size:1.3rem;font-weight:700;margin-bottom:7px">¡Quiz completado!</div><div style="font-size:.95rem;color:var(--warm-gray);margin-bottom:18px">'+S.quizState.score+'/'+QUIZ.length+' correctas ('+pct+'%)</div><button class="btn btn-primary btn-sm" id="btnRetryQuiz">🔄 Repetir</button></div>';if(scoreEl)scoreEl.textContent=S.quizState.score+'/'+QUIZ.length;addPoints(S.quizState.score*5);var rb=getEl('btnRetryQuiz');if(rb)rb.addEventListener('click',initQuiz);return;}var q=QUIZ[S.quizState.q];if(scoreEl)scoreEl.textContent='Pregunta '+(S.quizState.q+1)+'/'+QUIZ.length+' · '+S.quizState.score+' ✓';el.innerHTML='<div style="font-size:.95rem;font-weight:600;margin-bottom:14px;line-height:1.5">'+(S.quizState.q+1)+'. '+q.q+'</div>'+q.opts.map(function(o,i){return'<button class="quiz-option" data-idx="'+i+'">'+o+'</button>';}).join('')+'<div id="quizFeedback" style="display:none;margin-top:10px;font-size:.83rem;font-weight:600"></div>';S.quizState.answered=false;el.querySelectorAll('.quiz-option').forEach(function(btn){btn.addEventListener('click',function(){answerQuiz(parseInt(this.dataset.idx));});});}
+function answerQuiz(idx){if(S.quizState.answered)return;S.quizState.answered=true;var q=QUIZ[S.quizState.q],correct=idx===q.correct;if(correct)S.quizState.score++;document.querySelectorAll('.quiz-option').forEach(function(btn,i){if(i===q.correct)btn.classList.add('correct');else if(i===idx&&!correct)btn.classList.add('wrong');btn.disabled=true;});var fb=getEl('quizFeedback');if(fb){fb.style.display='block';fb.style.color=correct?'#388E3C':'#C62828';fb.textContent=correct?'✅ ¡Correcto!':'❌ Respuesta: '+q.opts[q.correct];}setTimeout(function(){S.quizState.q++;renderQuiz();},2000);}
+
+// ===========================
+// SOPA DE LETRAS (palabras RD)
+// ===========================
+var WS_WORDS=['CILANTRO','BERENJENA','HUERTO','SOFRITO','CAOBA','TROPICO','SIEMBRA'];
+var WS_HINTS=['Hierba aromática del sazón criollo','Vegetal de La Bandera','Jardín de cultivos','Base de la cocina dominicana','Árbol nacional en peligro','Clima del Caribe','Acción de plantar'];
+function initWordsearch(){S.wsSelected=[];S.wsFound=[];S.wsCells=[];S.wsGrid=[];var size=10;for(var r=0;r<size;r++)S.wsGrid.push([]);for(var r=0;r<size;r++)for(var c=0;c<size;c++)S.wsGrid[r][c]='';var placements=[{w:'CILANTRO',r:0,c:0,dr:0,dc:1},{w:'BERENJENA',r:2,c:0,dr:0,dc:1},{w:'HUERTO',r:4,c:1,dr:0,dc:1},{w:'SOFRITO',r:1,c:3,dr:1,dc:0},{w:'CAOBA',r:0,c:8,dr:1,dc:0},{w:'TROPICO',r:6,c:2,dr:0,dc:1},{w:'SIEMBRA',r:8,c:0,dr:0,dc:1}];placements.forEach(function(p){for(var i=0;i<p.w.length;i++)S.wsGrid[p.r+i*p.dr][p.c+i*p.dc]=p.w[i];});var alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';for(var r=0;r<size;r++)for(var c=0;c<size;c++){if(!S.wsGrid[r][c])S.wsGrid[r][c]=alpha[Math.floor(Math.random()*26)];}var container=getEl('wsGrid');if(!container)return;container.innerHTML='';S.wsCells=[];for(var r=0;r<size;r++)for(var c=0;c<size;c++){var cell=document.createElement('div');cell.className='ws-cell';cell.textContent=S.wsGrid[r][c];cell.dataset.r=r;cell.dataset.c=c;(function(cell,row,col){cell.addEventListener('click',function(){wsSelectCell(cell,row,col);});})(cell,r,c);container.appendChild(cell);S.wsCells.push(cell);}var wl=getEl('wordList');if(wl)wl.innerHTML=WS_WORDS.map(function(w){return'<div class="word-badge" id="wb-'+w+'">'+w+'</div>';}).join('');var hints=getEl('wsWordHints');if(hints)hints.innerHTML=WS_WORDS.map(function(w,i){return'<div>📌 <strong>'+w+'</strong>: '+WS_HINTS[i]+'</div>';}).join('');}
+function wsSelectCell(cell,r,c){cell.classList.toggle('selected');var key=r+','+c,idx=S.wsSelected.indexOf(key);if(idx>=0)S.wsSelected.splice(idx,1);else S.wsSelected.push(key);}
+function checkWords(){var selected=S.wsSelected.map(function(k){var p=k.split(',');return[parseInt(p[0]),parseInt(p[1])];});var word=selected.map(function(p){return S.wsGrid[p[0]][p[1]];}).join(''),wordRev=word.split('').reverse().join('');WS_WORDS.forEach(function(w){if((word===w||wordRev===w)&&S.wsFound.indexOf(w)<0){S.wsFound.push(w);selected.forEach(function(p){var cell=S.wsCells[p[0]*10+p[1]];if(cell){cell.classList.remove('selected');cell.classList.add('found');}});var badge=getEl('wb-'+w);if(badge)badge.classList.add('found');addPoints(5);sendNotif('🎉 ¡"'+w+'" encontrado! +5 pts','success');}});if(S.wsFound.length===WS_WORDS.length)sendNotif('🏆 ¡Sopa completada! ¡Excelente!','success');S.wsSelected=[];S.wsCells.forEach(function(cell){if(!cell.classList.contains('found'))cell.classList.remove('selected');});}
+
+// ===========================
+// COMPOST
+// ===========================
+function registerTurn(){var today=new Date();setEl('lastTurn',today.toLocaleDateString('es-DO',{day:'numeric',month:'short'}));var cur=parseInt((getEl('compostPct')||{}).textContent||'72');var pct=Math.min(100,cur+5);setEl('compostPct',pct+'%');var bar=getEl('compostBar');if(bar){bar.style.width=pct+'%';bar.textContent=pct+'% listo';}addPoints(10);S.carbonTotal+=0.5;updateCarbonMetrics();sendNotif('📝 Volteo registrado · +10 pts · +0.5kg CO₂ capturado','success');}
+
+// ===========================
+// DIARIO
+// ===========================
+function saveDiaryEntry(){var t=(getEl('diaryTitle')||{}).value,tx=(getEl('diaryText')||{}).value;if(!t||!tx){sendNotif('⚠️ Completa título y observación','warning');return;}S.diaryCount++;var entry=document.createElement('div');entry.className='diary-entry';var now=new Date().toLocaleDateString('es-DO',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});entry.innerHTML='<div class="diary-meta"><div class="diary-avatar">'+S.user.avatar+'</div><div><div class="diary-author">'+S.user.name+' · '+S.user.curso+'</div><div class="diary-date">📅 '+now+'</div></div></div><div class="diary-text"><strong>'+t+'</strong><br>'+tx+'</div><div style="margin-top:7px;padding:7px 11px;background:var(--sky);border-radius:8px;font-size:.76rem;color:var(--moss)">🌡️ '+S.temp+'°C · 💧 '+S.hum+'% · ☀️ '+S.lux+' klux · 🇩🇴 SD</div>';var entries=getEl('diaryEntries');if(entries)entries.prepend(entry);getEl('diaryForm').style.display='none';getEl('diaryTitle').value='';getEl('diaryText').value='';setEl('diaryBadge',S.diaryCount);addPoints(10);sendNotif('📓 Observación guardada +10 pts','success');}
+
+// ===========================
+// DEMO MODE
+// ===========================
+function startDemo(){if(S.demoInterval){clearInterval(S.demoInterval);S.demoInterval=null;sendNotif('⏹ Demo pausado','info');return;}sendNotif('▶ Modo Demo iniciado · EcoHuerto San Judas Tadeo 🇩🇴','success');var pages=['dashboard','iot','calendario-do','recetario','nativas','juegos','carbon'];var pi=0;S.demoInterval=setInterval(function(){pi=(pi+1)%pages.length;showPage(pages[pi]);},4000);}
+
+// ===========================
+// CSV EXPORT
+// ===========================
+function exportCSV(){var rows=[['Timestamp','Temperatura °C','Humedad %','pH','Escenario']];var now=new Date();S.tempHistory.forEach(function(t,i){var d=new Date(now.getTime()-(S.tempHistory.length-1-i)*300000);rows.push([d.toISOString(),t,S.humHistory[i]||'',S.ph,S.scenario]);});var csv=rows.map(function(r){return r.join(',');}).join('\n');var blob=new Blob([csv],{type:'text/csv'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='ecohuerto_SJT_sensores.csv';a.click();URL.revokeObjectURL(url);sendNotif('📥 CSV exportado · EcoHuerto SJT','success');}
+
+// ===========================
+// NAVIGATION
+// ===========================
+function showPage(id){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});var page=getEl('page-'+id);if(page)page.classList.add('active');var nav=getEl('nav-'+id);if(nav)nav.classList.add('active');if(window.innerWidth<=880){var sb=getEl('sidebar'),ov=getEl('overlay');if(sb)sb.classList.remove('open');if(ov)ov.style.display='none';}}
+function toggleSidebar(){var s=getEl('sidebar'),o=getEl('overlay');if(!s||!o)return;s.classList.toggle('open');o.style.display=s.classList.contains('open')?'block':'none';}
+function switchTab(tabEl,paneId){var page=tabEl.closest('.page')||document.body;page.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});page.querySelectorAll('.tab-pane').forEach(function(p){p.classList.remove('active');});tabEl.classList.add('active');var pane=getEl(paneId);if(pane)pane.classList.add('active');}
+
+// ===========================
+// NOTIFICATIONS
+// ===========================
+function sendNotif(msg,type){type=type||'success';var bar=getEl('notifBar');if(!bar)return;var n=document.createElement('div');n.className='notif '+type;var icons={success:'✅',warning:'⚠️',info:'ℹ️',danger:'🚨'};n.innerHTML='<span>'+(icons[type]||'✅')+'</span><div style="flex:1;line-height:1.4"><div style="font-weight:600;margin-bottom:1px">EcoHuerto · SJT 🇩🇴</div><div>'+msg+'</div></div>';n.addEventListener('click',function(){n.remove();});bar.appendChild(n);setTimeout(function(){n.style.cssText+='opacity:0;transform:translateX(40px);transition:all .4s';},3500);setTimeout(function(){if(n.parentNode)n.remove();},4000);}
+
+// ===========================
+// INIT
+// ===========================
+document.addEventListener('DOMContentLoaded',function(){
+  initWelcome();
+
+  // Nav
+  var navMap={'nav-dashboard':'dashboard','nav-iot':'iot','nav-riego':'riego','nav-simulador':'simulador','nav-calendario-do':'calendario-do','nav-recetario':'recetario','nav-nativas':'nativas','nav-mercado':'mercado','nav-planificador':'planificador','nav-catalogo':'catalogo','nav-registros':'registros','nav-diario':'diario','nav-juegos':'juegos','nav-carbon':'carbon','nav-certificado':'certificado','nav-compost':'compost','nav-red':'red'};
+  Object.keys(navMap).forEach(function(navId){var el=getEl(navId);if(el)el.addEventListener('click',function(){showPage(navMap[navId]);});});
+
+  // Sidebar
+  var hbg=getEl('hamburger');if(hbg)hbg.addEventListener('click',toggleSidebar);
+  var ov=getEl('overlay');if(ov)ov.addEventListener('click',toggleSidebar);
+  var sensorBtn=getEl('sensorBtn');if(sensorBtn)sensorBtn.addEventListener('click',function(){showPage('iot');});
+
+  // Dashboard
+  var ba=getEl('btnAlertas');if(ba)ba.addEventListener('click',function(){sendNotif('🇩🇴 Clima Santo Domingo: '+S.temp+'°C, Hum '+S.hum+'%','info');});
+  var bne=getEl('btnNuevaEntrada');if(bne)bne.addEventListener('click',function(){showPage('diario');});
+  var bd=getEl('btnDemo');if(bd)bd.addEventListener('click',startDemo);
+  var bvc=getEl('btnVerCatalogo');if(bvc)bvc.addEventListener('click',function(){showPage('catalogo');});
+
+  // IoT
+  var bcsv=getEl('btnExportCSV');if(bcsv)bcsv.addEventListener('click',exportCSV);
+  var scBtns={btnNormal:'normal',btnSequia:'sequia',btnLluvia:'lluvia',btnHuracan:'huracan'};
+  Object.keys(scBtns).forEach(function(bid){var el=getEl(bid);if(el)el.addEventListener('click',function(){setScenario(scBtns[bid]);});});
+
+  // Riego tabs
+  [{id:'tabManual',pane:'tab-manual'},{id:'tabAuto',pane:'tab-auto'},{id:'tabSchedule',pane:'tab-schedule'},{id:'tabHistorial',pane:'tab-historial'}].forEach(function(t){var el=getEl(t.id);if(el)el.addEventListener('click',function(){switchTab(this,t.pane);});});
+  var ao=getEl('btnAllOn');if(ao)ao.addEventListener('click',function(){allPumps(true);});
+  var aof=getEl('btnAllOff');if(aof)aof.addEventListener('click',function(){allPumps(false);});
+  var em=getEl('btnEmergency');if(em)em.addEventListener('click',emergencyIrrigation);
+  var sa=getEl('btnSaveAuto');if(sa)sa.addEventListener('click',function(){sendNotif('⚙️ Configuración guardada','success');});
+  var as=getEl('btnAddSchedule');if(as)as.addEventListener('click',function(){var time=prompt('Hora del riego (HH:MM):','06:00');if(!time)return;var el=getEl('scheduleList');if(el)el.innerHTML+='<div style="display:flex;align-items:center;gap:11px;padding:12px;background:white;border-radius:10px;border:1.5px solid var(--dew);margin-top:9px"><span style="font-size:1.3rem">⏰</span><div style="flex:1"><div style="font-weight:600;font-size:.88rem">Riego · '+time+'</div><div style="font-size:.72rem;color:var(--warm-gray)">10 min</div></div><label class="toggle"><input type="checkbox" checked><div class="toggle-slider"></div></label></div>';sendNotif('⏰ Riego programado: '+time,'success');});
+  for(var i=1;i<=4;i++){(function(n){var chk=getEl('chk'+n);if(chk)chk.addEventListener('change',function(){togglePump(n,this.checked);});})(i);}
+  [{id:'slHumMin',valId:'slHumMinVal',sfx:'%'},{id:'slHumMax',valId:'slHumMaxVal',sfx:'%'},{id:'slDur',valId:'slDurVal',sfx:' min'}].forEach(function(s){var el=getEl(s.id);if(el)el.addEventListener('input',function(){setEl(s.valId,this.value+s.sfx);});});
+
+  // Simulador tabs
+  [{id:'tabCrecimiento',pane:'tab-crecimiento'},{id:'tabHipotesis',pane:'tab-hipotesis'},{id:'tabBalance',pane:'tab-balance'},{id:'tabNutrientes',pane:'tab-nutrientes'}].forEach(function(t){var el=getEl(t.id);if(el)el.addEventListener('click',function(){switchTab(this,t.pane);});});
+  var sc=getEl('simCultivo');if(sc)sc.addEventListener('change',updateGrowthSim);
+  var sd=getEl('simDays');if(sd)sd.addEventListener('input',updateGrowthSim);
+  ['hypTempA','hypHumA','hypLuxA','hypDaysA','hypTempB','hypHumB','hypLuxB','hypDaysB'].forEach(function(id){var el=getEl(id);if(el)el.addEventListener('input',runHypothesis);});
+  ['bEvapo','bRiego','bLluvia','bDias'].forEach(function(id){var el=getEl(id);if(el)el.addEventListener('input',calcBalance);});
+  var fn=getEl('btnFertN');if(fn)fn.addEventListener('click',function(){fertilize('N');});
+  var fp=getEl('btnFertP');if(fp)fp.addEventListener('click',function(){fertilize('P');});
+  var fk=getEl('btnFertK');if(fk)fk.addEventListener('click',function(){fertilize('K');});
+  var fnpk=getEl('btnFertNPK');if(fnpk)fnpk.addEventListener('click',function(){fertilize('NPK');});
+  var cc=getEl('btnCropConsume');if(cc)cc.addEventListener('click',simulateCropConsumption);
+
+  // Planificador
+  var cl=getEl('cLargo');if(cl)cl.addEventListener('input',calcPlants);
+  var ca=getEl('cAncho');if(ca)ca.addEventListener('input',calcPlants);
+  var ccu=getEl('cCultivo');if(ccu)ccu.addEventListener('change',calcPlants);
+  var cp=getEl('cProf');if(cp)cp.addEventListener('input',calcPlants);
+  document.querySelectorAll('.planner-veg').forEach(function(el){el.addEventListener('click',function(){selectVeg(this.dataset.veg);});});
+  var pc=getEl('plannerCanvas');if(pc)pc.addEventListener('click',function(e){placeVeg(e);});
+  var bcl=getEl('btnClearCanvas');if(bcl)bcl.addEventListener('click',clearCanvas);
+  var bsc=getEl('btnSaveCanvas');if(bsc)bsc.addEventListener('click',function(){sendNotif('💾 Diseño del huerto guardado','success');});
+
+  // Calendario
+  var bcp=getEl('btnCalPrev');if(bcp)bcp.addEventListener('click',function(){S.calMonth--;if(S.calMonth<0){S.calMonth=11;S.calYear--;}renderCalendar();});
+  var bcn=getEl('btnCalNext');if(bcn)bcn.addEventListener('click',function(){S.calMonth++;if(S.calMonth>11){S.calMonth=0;S.calYear++;}renderCalendar();});
+
+  // Catálogo
+  var src=getEl('searchCatalog');if(src)src.addEventListener('input',function(){var q=this.value.toLowerCase();document.querySelectorAll('.plant-card').forEach(function(card){card.style.display=card.textContent.toLowerCase().indexOf(q)>=0?'':'none';});});
+  var apc=getEl('addPlantCard');if(apc)apc.addEventListener('click',function(){sendNotif('🌱 Función en desarrollo','info');});
+
+  // Registros tabs
+  [{id:'tabSiembras',pane:'tab-siembras'},{id:'tabCosechas',pane:'tab-cosechas'},{id:'tabFertilizacion',pane:'tab-fertilizacion'},{id:'tabPlagas',pane:'tab-plagas'}].forEach(function(t){var el=getEl(t.id);if(el)el.addEventListener('click',function(){switchTab(this,t.pane);});});
+  var as2=getEl('btnAddSiembra');if(as2)as2.addEventListener('click',addSiembra);
+  var ac=getEl('btnAddCosecha');if(ac)ac.addEventListener('click',function(){var cultivos=['🍅 Tomate','🍆 Berenjena','🫑 Ají Caballero','🌿 Cilantro','🥬 Lechuga'];S.cosechas.push({cultivo:cultivos[Math.floor(Math.random()*cultivos.length)],fecha:new Date().toISOString().split('T')[0],kg:rnd(.3,2.5).toFixed(1),bancal:'B'});renderCosechasChart();addPoints(10);sendNotif('🍅 Cosecha añadida +10 pts','success');});
+  var af=getEl('btnAddFertilizacion');if(af)af.addEventListener('click',function(){var tipos=['Compost maduro','Purín de plátano','Cáscara de huevo molida','Lombricomposta'];var t=tipos[Math.floor(Math.random()*tipos.length)];S.fertilizaciones.push({tipo:t,fecha:new Date().toLocaleDateString('es-DO'),bancal:'Bancal '+'ABCD'[Math.floor(Math.random()*4)]});var el=getEl('fertilizList');if(el)el.innerHTML=S.fertilizaciones.map(function(f){return'<div style="padding:11px;background:white;border-radius:10px;border:1.5px solid var(--dew)"><div style="font-weight:600;font-size:.86rem">🌿 '+f.tipo+'</div><div style="font-size:.7rem;color:var(--warm-gray)">'+f.bancal+' · '+f.fecha+'</div></div>';}).join('');sendNotif('🌿 Fertilización: '+t,'success');});
+  var ap=getEl('btnAddPlaga');if(ap)ap.addEventListener('click',function(){var plagas=['🦟 Mosca blanca','🐛 Oruga','🐌 Caracol','🦗 Grillo','🐜 Hormiga brava'];var p=plagas[Math.floor(Math.random()*plagas.length)];S.plagas.push({tipo:p,fecha:new Date().toLocaleDateString('es-DO'),bancal:'Bancal '+'ABCD'[Math.floor(Math.random()*4)]});var el=getEl('plagasList');if(el)el.innerHTML=S.plagas.map(function(pl){return'<div style="padding:11px;background:rgba(239,83,80,0.05);border-radius:10px;border:1.5px solid rgba(239,83,80,0.2)"><div style="font-weight:600;font-size:.86rem">'+pl.tipo+'</div><div style="font-size:.7rem;color:var(--warm-gray)">'+pl.bancal+' · '+pl.fecha+'</div></div>';}).join('');sendNotif('⚠️ Plaga reportada','warning');});
+
+  // Diario
+  var bsd=getEl('btnShowDiaryForm');if(bsd)bsd.addEventListener('click',function(){getEl('diaryForm').style.display='block';});
+  var bsav=getEl('btnSaveDiary');if(bsav)bsav.addEventListener('click',saveDiaryEntry);
+  var bcan=getEl('btnCancelDiary');if(bcan)bcan.addEventListener('click',function(){getEl('diaryForm').style.display='none';});
+
+  // Gamificación tabs
+  [{id:'tabMisiones',pane:'tab-misiones'},{id:'tabQuiz',pane:'tab-quiz'},{id:'tabSopa',pane:'tab-sopa'},{id:'tabRanking',pane:'tab-ranking'}].forEach(function(t){var el=getEl(t.id);if(el)el.addEventListener('click',function(){switchTab(this,t.pane);});});
+  var brm=getEl('btnRefreshMissions');if(brm)brm.addEventListener('click',refreshMissions);
+  var bcw=getEl('btnCheckWords');if(bcw)bcw.addEventListener('click',checkWords);
+  var bns=getEl('btnNewSopa');if(bns)bns.addEventListener('click',initWordsearch);
+
+  // Compost
+  var brt=getEl('btnRegisterTurn');if(brt)brt.addEventListener('click',registerTurn);
+  var bas=getEl('btnAddSeed');if(bas)bas.addEventListener('click',function(){sendNotif('🌾 Semilla añadida al álbum','success');});
+
+  // Carbono
+  var bac=getEl('btnAddCarbon');if(bac)bac.addEventListener('click',addCarbonActivity);
+
+  // Certificado
+  var bgc=getEl('btnGenCert');if(bgc)bgc.addEventListener('click',genCertificate);
+  var bdc=getEl('btnDownloadCert');if(bdc)bdc.addEventListener('click',function(){var cert=getEl('certWrap');var txt=cert?cert.innerText:'';var blob=new Blob([txt],{type:'text/plain'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download='Certificado_Guardian_Huerto_'+S.user.name+'.txt';a.click();URL.revokeObjectURL(url);sendNotif('📥 Certificado descargado','success');});
+
+  // Recetario: cerrar detalle
+  var bcr=getEl('btnCerrarReceta');if(bcr)bcr.addEventListener('click',function(){var d=getEl('recetaDetalle');if(d)d.style.display='none';});
+
+  // Mercado
+  var bpm=getEl('btnPublicarOferta');if(bpm)bpm.addEventListener('click',publicarOferta);
+  var brfm=getEl('btnRefreshMercado');if(brfm)brfm.addEventListener('click',renderMercado);
+
+  // Red - generic data-notif buttons
+  document.querySelectorAll('[data-notif]').forEach(function(btn){if(btn.tagName==='BUTTON')btn.addEventListener('click',function(){sendNotif(this.dataset.notif,'success');});});
+
+  // Fecha en registro
+  var rf=getEl('rFecha');if(rf)rf.value=new Date().toISOString().split('T')[0];
+
+  // Init all
+  simulateSensors();
+  initAllCharts();
+  renderCalendar();
+  refreshMissions();
+  renderBadges();
+  renderRankingChart();
+  initWordsearch();
+  initQuiz();
+  renderSiembras();
+  renderCosechasChart();
+  calcPlants();
+  renderRecetario();
+  renderNativas();
+  renderMercado();
+  updateCarbonMetrics();
+  renderCarbonLog();
+  renderCertProgress();
+  initChatbot();
+
+  setInterval(simulateSensors,5000);
+  setTimeout(function(){sendNotif('🇩🇴 EcoHuerto · Colegio San Judas Tadeo · Santo Domingo','success');},900);
+  setTimeout(function(){sendNotif('🌴 Modo climático tropical activado · SD, RD','info');},2200);
+});
+</script>
+</body>
+</html>
